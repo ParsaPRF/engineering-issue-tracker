@@ -98,30 +98,49 @@ TEMPLATES = [
 # -----------------------------------------------------------------------------
 # Database (ADR-008). PostgreSQL is the target; sqlite is an explicit local fallback.
 # -----------------------------------------------------------------------------
-DB_ENGINE = env("DB_ENGINE", default="postgres").lower()
+def build_databases(
+    engine: str,
+    *,
+    sqlite_name: Path | str | None = None,
+    sqlite_timeout: int = 20,
+    conn_max_age: int | None = 60,
+) -> dict[str, dict]:
+    """Build the ``DATABASES`` mapping for ``engine``.
 
-if DB_ENGINE == "sqlite":
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / env("SQLITE_PATH", default="db.sqlite3"),
-            # Needed by the concurrency tests, which use threads.
-            "OPTIONS": {"timeout": 20},
+    One function instead of a copy per settings module, because the engine is the setting most
+    likely to be wrong on a new machine and the wrong value produces a misleading error: with
+    ``postgres`` selected and no server listening, ``manage.py migrate`` raises
+    ``psycopg.OperationalError: connection refused`` from the migration recorder, before a single
+    migration is applied — which reads like a migration defect rather than a database that is not
+    there. ``base`` keeps ``postgres`` (the production target); ``development`` and ``test`` pass
+    ``sqlite`` so a fresh clone works with no database server (ADR-008).
+    """
+    if engine == "sqlite":
+        return {
+            "default": {
+                "ENGINE": "django.db.backends.sqlite3",
+                "NAME": sqlite_name or BASE_DIR / env("SQLITE_PATH", default="db.sqlite3"),
+                # Needed by the concurrency tests, which use threads.
+                "OPTIONS": {"timeout": sqlite_timeout},
+            }
         }
+
+    postgres: dict = {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": env("POSTGRES_DB", default="eng_tracker"),
+        "USER": env("POSTGRES_USER", default="eng_tracker"),
+        "PASSWORD": env("POSTGRES_PASSWORD", default=""),
+        "HOST": env("POSTGRES_HOST", default="localhost"),
+        "PORT": env("POSTGRES_PORT", default="5432"),
+        "OPTIONS": {"connect_timeout": 5},
     }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": env("POSTGRES_DB", default="eng_tracker"),
-            "USER": env("POSTGRES_USER", default="eng_tracker"),
-            "PASSWORD": env("POSTGRES_PASSWORD", default=""),
-            "HOST": env("POSTGRES_HOST", default="localhost"),
-            "PORT": env("POSTGRES_PORT", default="5432"),
-            "CONN_MAX_AGE": env.int("DB_CONN_MAX_AGE", default=60),
-            "OPTIONS": {"connect_timeout": 5},
-        }
-    }
+    if conn_max_age is not None:
+        postgres["CONN_MAX_AGE"] = conn_max_age
+    return {"default": postgres}
+
+
+DB_ENGINE = env("DB_ENGINE", default="postgres").lower()
+DATABASES = build_databases(DB_ENGINE)
 
 # -----------------------------------------------------------------------------
 # Authentication

@@ -23,11 +23,16 @@ uv pip install --python .venv/Scripts/python.exe -r requirements/development.txt
 # Standard path (slower; pip's resolver struggled with the unpinned set on this machine):
 #   pip install -r requirements/development.txt
 
-cp ../.env.example ../.env        # then edit; for a local run set DB_ENGINE=sqlite
+cp ../.env.example ../.env        # then edit; local development already defaults to SQLite
 python manage.py migrate
 python manage.py seed_demo        # optional: demo users/projects/tickets
 python manage.py runserver
 ```
+
+`migrate` needs no database server: the development settings fall back to SQLite when `DB_ENGINE`
+is unset (ADR-008), so this block also works with no `.env` at all — which is the state of a fresh
+clone, because `.env` is git-ignored. Set `DB_ENGINE=postgres` in `.env` to run against a real
+PostgreSQL instead.
 
 Then: API <http://127.0.0.1:8000/api/docs/>, health <http://127.0.0.1:8000/health/>.
 

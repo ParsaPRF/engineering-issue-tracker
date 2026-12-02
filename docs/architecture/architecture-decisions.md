@@ -137,9 +137,17 @@ counter (a rolled-back attempt may burn a number â€” acceptable, documented
 **Context.** The target database is PostgreSQL. The current host has no PostgreSQL server and no
 running Docker daemon, so a contributor may be unable to start one.
 
-**Decision.** `config/settings/base.py` selects the engine from `DB_ENGINE` (`postgres` default,
-`sqlite` opt-in for local development and for the default test run). The Docker environment and
-the deployment guide use PostgreSQL.
+**Decision.** `config/settings/base.py` builds `DATABASES` from `DB_ENGINE`, and each settings
+module chooses its own fallback for an unset value: `postgres` in `base`/`production` (the
+deployment target), `sqlite` in `development` and `test` (the zero-services local and CI path). The
+Docker environment and the deployment guide use PostgreSQL.
+
+The fallbacks are part of the decision, not an afterthought. `.env` is git-ignored, so a fresh
+clone has no `DB_ENGINE` at all: with `postgres` as the fallback the first command of the quick
+start, `manage.py migrate`, failed on a machine with no server with
+`psycopg.OperationalError: connection refused` raised from the migration recorder — before applying
+a single migration, so it looked like a migration defect. SQLite as the unpublished default keeps
+"clone and run" honest; selecting PostgreSQL locally is the explicit act.
 
 **Consequences.** The whole domain test suite is runnable anywhere, which keeps the feedback loop
 fast. The trade-off is explicit: `SELECT ... FOR UPDATE` has no effect on SQLite, so

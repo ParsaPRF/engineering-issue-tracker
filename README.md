@@ -44,8 +44,8 @@ cd backend
 python -m venv .venv
 .venv/Scripts/activate          # Windows;  source .venv/bin/activate on Unix
 pip install -r requirements/development.txt
-cp ../.env.example .env         # then edit; DB_ENGINE=sqlite works for local dev
-python manage.py migrate
+cp ../.env.example .env         # edit secrets; local development defaults to SQLite
+python manage.py migrate        # needs no database server (ADR-008); `.env` is optional here
 python manage.py seed_demo      # optional: demo users, projects and tickets
 python manage.py runserver
 
@@ -112,7 +112,7 @@ because files exist** — every row below is a command that was actually execute
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Backend tests (SQLite, local) | `pytest apps tests -q` | **237 passed, 1 skipped** — the skip is the PostgreSQL-only race test |
+| Backend tests (SQLite, local) | `pytest apps tests -q` | **245 passed, 1 skipped** — the skip is the PostgreSQL-only race test |
 | Backend tests (PostgreSQL 17, CI) | `pytest -q -ra` with `DB_ENGINE=postgres` | **238 passed, 0 skipped** — the concurrency test really runs |
 | Lint | `ruff check apps common config tests` | `All checks passed!` |
 | Django checks | `manage.py check` | `System check identified no issues (0 silenced).` |

@@ -25,6 +25,10 @@ def pytest_collection_modifyitems(config, items):
     These tests assert behaviour that only exists on PostgreSQL — most importantly real
     ``SELECT ... FOR UPDATE`` serialisation. On SQLite they are skipped rather than weakened,
     because a test that silently stops testing the lock is worse than no test.
+
+    The ``postgres`` **marker** is the only signal. Matching on the name instead skipped anything
+    whose function name happened to contain the word — including tests that merely *describe* a
+    PostgreSQL setting — which is the same silent-skip failure this hook exists to prevent.
     """
     from django.db import connection
 
@@ -33,7 +37,7 @@ def pytest_collection_modifyitems(config, items):
 
     skip_marker = pytest.mark.skip(reason="requires PostgreSQL (see ADR-008); run with Docker")
     for item in items:
-        if "postgres" in item.keywords:
+        if item.get_closest_marker("postgres") is not None:
             item.add_marker(skip_marker)
 
 

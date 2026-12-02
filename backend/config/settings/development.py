@@ -6,9 +6,19 @@ permissive cookie flags that require plain HTTP.
 """
 
 from .base import *  # noqa: F401,F403
-from .base import env
+from .base import build_databases, env
 
 DEBUG = env.bool("DJANGO_DEBUG", default=True)
+
+# Fallback engine when DB_ENGINE is unset, which is the normal state of a fresh clone: `.env` is
+# git-ignored, so nothing supplies DB_ENGINE and `base` would fall back to `postgres`. On a machine
+# with no database server that made the very first `manage.py migrate` die with
+# ``psycopg.OperationalError: connection refused`` before applying a single migration. SQLite keeps
+# the documented zero-services local path working (ADR-008); set DB_ENGINE=postgres in `.env` to
+# run local development against a real server instead.
+DB_ENGINE_FALLBACK = "sqlite"
+DB_ENGINE = env("DB_ENGINE", default=DB_ENGINE_FALLBACK).lower()
+DATABASES = build_databases(DB_ENGINE)
 
 ALLOWED_HOSTS = env.list(
     "DJANGO_ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "0.0.0.0", "testserver"]

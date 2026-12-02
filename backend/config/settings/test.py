@@ -14,34 +14,25 @@ systems — while still being able to run against **PostgreSQL** when the enviro
 """
 
 from .base import *  # noqa: F401,F403
-from .base import BASE_DIR, REST_FRAMEWORK, env
+from .base import BASE_DIR, REST_FRAMEWORK, build_databases, env
 
 DEBUG = False
 ALLOWED_HOSTS = ["testserver", "localhost", "127.0.0.1"]
 
-if env("DB_ENGINE", default="sqlite").lower() == "postgres":
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": env("POSTGRES_DB", default="eng_tracker"),
-            "USER": env("POSTGRES_USER", default="eng_tracker"),
-            "PASSWORD": env("POSTGRES_PASSWORD", default=""),
-            "HOST": env("POSTGRES_HOST", default="localhost"),
-            "PORT": env("POSTGRES_PORT", default="5432"),
-            "OPTIONS": {"connect_timeout": 5},
-        }
-    }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            # Not tempfile.gettempdir(): on this Windows host that call returns the *current working
-            # directory* (it considers the system temp dir unusable here), which scatters test
-            # artefacts into the repository. An explicit, git-ignored path is predictable.
-            "NAME": BASE_DIR / ".pytest-db.sqlite3",
-            "OPTIONS": {"timeout": 30},
-        }
-    }
+# Same rule as ``development``: SQLite unless the environment asks for PostgreSQL, which is what CI
+# does to make the ``postgres``-marked tests actually execute (ADR-008).
+DB_ENGINE = env("DB_ENGINE", default="sqlite").lower()
+DATABASES = build_databases(
+    DB_ENGINE,
+    # Not tempfile.gettempdir(): on this Windows host that call returns the *current working
+    # directory* (it considers the system temp dir unusable here), which scatters test artefacts
+    # into the repository. An explicit, git-ignored path is predictable.
+    sqlite_name=BASE_DIR / ".pytest-db.sqlite3",
+    # The concurrency tests open the same file from several threads.
+    sqlite_timeout=30,
+    # Tests close their connections constantly; reuse would leak state between them.
+    conn_max_age=None,
+)
 
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 

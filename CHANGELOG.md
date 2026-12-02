@@ -4,6 +4,29 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **A fresh clone could not run `manage.py migrate`.** `.env` is git-ignored, so nothing supplied
+  `DB_ENGINE`, and `base.py` fell back to `postgres`. On a machine with no PostgreSQL server the
+  very first command of the quick start died with `psycopg.OperationalError: connection refused`
+  raised from Django's migration recorder — *before* applying a single migration, so the traceback
+  pointed at the migration machinery and read like a broken migration instead of a database that
+  was never started. `development` now falls back to SQLite (as `test` already did), so the
+  documented zero-services local path works with no `.env` at all; `postgres` stays the fallback
+  in `base`/`production` and is forced by the compose stack.
+- **A test could be skipped because of its own name.** The collection hook in `conftest.py`
+  matched the string `postgres` anywhere in a test's keywords instead of the `postgres` marker, so
+  any test whose name merely mentioned PostgreSQL was silently skipped on SQLite — exactly the
+  silent-skip failure the hook exists to prevent. It now skips on the marker only.
+
+### Changed
+
+- `build_databases()` in `config/settings/base.py` is now the single place the SQLite and
+  PostgreSQL `DATABASES` mapping is built; `development` and `test` reuse it instead of keeping
+  copies that can drift. Documented in ADR-008, the development guide and `.env.example`.
+
 ## [1.0.2] — 2026-11-22
 
 ### Fixed
