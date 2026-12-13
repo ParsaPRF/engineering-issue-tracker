@@ -8,16 +8,18 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- **Optional one-port local demo: `SERVE_SPA_FROM_DIST`.** `runserver` can answer the built SPA shell
-  and its assets from `frontend/dist` as well, so the shell, `/assets/*` and the API all live on
-  `:8000` and a demo needs no second terminal and no Vite proxy. Build once (`pnpm build`), start
-  with the flag on, open the page. The route is a separate development URLconf
-  (`config/spa_urls.py` + `common/spa.py`); it excludes `api/`, `admin/`, `health/`, `static/`,
-  `media/` and `assets/` so an unknown `/api/v1/...` path still 404s as an API instead of answering
-  200 with HTML, and it explains itself with a 503 telling you to run `pnpm build` when the dist is
-  missing. Deliberately not the deployment path: production keeps `config.urls` and Nginx keeps
-  serving `frontend/dist` (ADR-014), because Django is the wrong place to serve static files under
-  load — the same reason `whitenoise` was declined in `requirements/base.txt`.
+- **Optional one-port local demo: `manage.py serve_spa`.** One command, one process: Django answers
+  the built SPA shell and its assets from `frontend/dist` as well, so the shell, `/assets/*` and the
+  API all live on `:8000` and a demo needs no second terminal and no Vite proxy. Build once
+  (`pnpm build`), run `python manage.py serve_spa`; `--noreload` and a custom `addrport` are
+  accepted, and a missing build is a `CommandError` naming the command to run instead of a bare 404.
+  The route is a separate development URLconf (`config/spa_urls.py` + `common/spa.py`); it excludes
+  `api/`, `admin/`, `health/`, `static/`, `media/` and `assets/` so an unknown `/api/v1/...` path
+  still 404s as an API instead of answering 200 with HTML. `SERVE_SPA_FROM_DIST=True` in `.env`
+  stays the equivalent switch for plain `runserver`. Deliberately not the deployment path:
+  production keeps `config.urls` and Nginx keeps serving `frontend/dist` (ADR-014), because Django
+  is the wrong place to serve static files under load — the same reason `whitenoise` was declined in
+  `requirements/base.txt`.
 
 ### Fixed
 
