@@ -40,3 +40,11 @@ SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+# One-port development: `runserver` also answers the SPA shell and its assets from frontend/dist,
+# so a demo needs no second terminal and no proxy. Opt-in, and only here — the deployment settings
+# keep `config.urls` because Nginx serves the built files (ADR-014, requirements/base.txt).
+# Requires a build first:  cd frontend && pnpm build
+SERVE_SPA_FROM_DIST = env.bool("SERVE_SPA_FROM_DIST", default=False)
+if SERVE_SPA_FROM_DIST:
+    ROOT_URLCONF = "config.spa_urls"

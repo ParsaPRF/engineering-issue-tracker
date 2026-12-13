@@ -71,6 +71,23 @@ directory                                                             # same cau
 An activated environment shows `(.venv)` in the prompt, which says nothing about the directory you
 are standing in; `cd backend` first.
 
+### One port, one process (optional)
+
+`runserver` can also serve the **built** SPA, so a demo needs no second terminal:
+
+```bash
+cd backend
+cd ../frontend && pnpm install && pnpm build && cd ../backend
+SERVE_SPA_FROM_DIST=True python manage.py runserver    # http://127.0.0.1:8000 = shell + assets + API
+```
+
+PowerShell: `$env:SERVE_SPA_FROM_DIST = 'True'; python manage.py runserver`. If `frontend/dist` is
+missing the page tells you to run `pnpm build` instead of failing silently.
+
+This is a **development convenience, not the deployment path**: the container stack still serves
+`frontend/dist` from Nginx (ADR-014) and the production settings never read the flag — Django is the
+API and the admin, not the static layer.
+
 API docs: <http://127.0.0.1:8000/api/docs/> · Frontend: <http://127.0.0.1:5173>
 
 ## Quick start (Docker Compose)

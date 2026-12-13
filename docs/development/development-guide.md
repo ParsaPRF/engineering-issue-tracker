@@ -54,6 +54,24 @@ pnpm build      # production bundle; also runs tsc
 The Vite dev server proxies the API, so the browser sees a **single origin** — which is what makes
 cookie authentication work without CORS gymnastics.
 
+### Serving the built SPA from Django (optional, development only)
+
+`pnpm dev` is the normal loop. When a single process is handier (demo, screenshot, manual check),
+build once and let `runserver` serve the result too:
+
+```bash
+cd frontend && pnpm build && cd ../backend
+SERVE_SPA_FROM_DIST=True python manage.py runserver     # :8000 = shell + /assets + /api
+```
+
+How it is wired: `config/settings/development.py` switches `ROOT_URLCONF` to `config/spa_urls.py`,
+which appends two routes to `config.urls` and nothing else (`common/spa.py` serves them). The
+catch-all excludes `api/`, `admin/`, `health/`, `static/`, `media/` and `assets/`, so an unknown
+`/api/v1/...` path still returns the API's 404 rather than the shell; a missing `frontend/dist`
+returns 503 with the command to run. `production` never reads the flag: Nginx serves `frontend/dist`
+there, and Django stays the API (ADR-014). No `collectstatic` is involved — this is a development
+convenience, not a static-file strategy.
+
 ## 4. Repository map
 
 ```
