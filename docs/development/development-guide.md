@@ -49,6 +49,7 @@ cd frontend
 pnpm install
 pnpm dev        # http://127.0.0.1:5173, proxies /api and /media to :8000
 pnpm build      # production bundle; also runs tsc
+                # after a build you can run BOTH halves on one port — see the note below
 ```
 
 The Vite dev server proxies the API, so the browser sees a **single origin** — which is what makes

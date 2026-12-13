@@ -47,12 +47,17 @@ pip install -r requirements/development.txt
 cp ../.env.example .env         # edit secrets; local development defaults to SQLite
 python manage.py migrate        # needs no database server (ADR-008); `.env` is optional here
 python manage.py seed_demo      # optional: demo users, projects and tickets
-python manage.py runserver
+python manage.py runserver      # API + admin on :8000
 
 # frontend (second terminal)
 cd frontend
 pnpm install
-pnpm dev
+pnpm dev                        # SPA on :5173; proxies /api and /media to :8000
+
+# Prefer ONE port instead of a second terminal? Then skip `pnpm dev` and run:
+#   cd ../frontend && pnpm build && cd ../backend
+#   SERVE_SPA_FROM_DIST=True python manage.py runserver    # :8000 = SPA + assets + API
+# (details, and why that stays development-only, in "One port instead of a second terminal".)
 ```
 
 Every path in that block is relative to **`backend/`**, which is where `requirements/`,
@@ -71,9 +76,10 @@ directory                                                             # same cau
 An activated environment shows `(.venv)` in the prompt, which says nothing about the directory you
 are standing in; `cd backend` first.
 
-### One port, one process (optional)
+### One port instead of a second terminal (optional)
 
-`runserver` can also serve the **built** SPA, so a demo needs no second terminal:
+The block above needs two shells: Django on `:8000` and Vite on `:5173`. When one shell is handier
+(a demo, a screenshot, a manual check), `runserver` can serve the **built** SPA as well:
 
 ```bash
 cd backend
@@ -81,8 +87,10 @@ cd ../frontend && pnpm install && pnpm build && cd ../backend
 SERVE_SPA_FROM_DIST=True python manage.py runserver    # http://127.0.0.1:8000 = shell + assets + API
 ```
 
-PowerShell: `$env:SERVE_SPA_FROM_DIST = 'True'; python manage.py runserver`. If `frontend/dist` is
-missing the page tells you to run `pnpm build` instead of failing silently.
+PowerShell: `$env:SERVE_SPA_FROM_DIST = 'True'; python manage.py runserver`. Everything then comes
+from one origin — the SPA shell for client-side routes, `/assets/*` for the bundle, `/api/v1/*` for
+the API, `/admin/` and `/health/` untouched. If `frontend/dist` is missing the page tells you to run
+`pnpm build` instead of failing silently.
 
 This is a **development convenience, not the deployment path**: the container stack still serves
 `frontend/dist` from Nginx (ADR-014) and the production settings never read the flag — Django is the

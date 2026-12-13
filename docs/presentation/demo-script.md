@@ -36,6 +36,18 @@ powershell -ExecutionPolicy Bypass -File scripts\demo_up.ps1 -LocalOnly
 همان قابلیت‌ها کار می‌کند؛ فقط PostgreSQL/Redis/S3 واقعی نیستند. اگر این هم نشد، مستندات + Swagger +
 تست‌ها را نشان بده (بخش ۷).
 
+**گزینه‌ی یک‌پورتی (اگر می‌خواهی فقط یک پروسه بالا باشد):** بعد از یک‌بار build فرانت، هر دو طرف از
+همان `runserver` سرو می‌شوند و نیازی به ترمینال دوم نیست:
+
+```powershell
+cd frontend; pnpm build; cd ..\backend
+$env:SERVE_SPA_FROM_DIST = 'True'
+python manage.py runserver            # http://127.0.0.1:8000 = اپ + API
+```
+
+جزئیات و دلیل اینکه این فقط برای توسعه است (نه مسیر دیپلوی): بخش «One port instead of a second
+terminal» در README.
+
 ---
 
 ## ۱. شروع: مسئله و راه‌حل (۱ دقیقه)
