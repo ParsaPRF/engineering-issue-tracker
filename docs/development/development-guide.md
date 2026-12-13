@@ -22,9 +22,9 @@ python -m venv .venv
 uv pip install --python .venv/Scripts/python.exe -r requirements/development.txt
 # Standard path (slower; pip's resolver struggled with the unpinned set on this machine):
 #   pip install -r requirements/development.txt
-# The same file is reachable from the repository root through requirements/development.txt
-# (a one-line shim), so a terminal that never left the root can install the identical set.
-# Only the file is shimmed: the venv stays in backend/.venv.
+# Every path in this block is relative to backend/. Typed at the repository root instead, pip says
+# `Could not open requirements file: ... No such file or directory` and python says
+# `can't open file '...\manage.py'` — both mean the same thing: one directory too high.
 
 cp ../.env.example ../.env        # then edit; local development already defaults to SQLite
 python manage.py migrate
@@ -67,8 +67,6 @@ backend/
 frontend/               React + TypeScript + Vite SPA
 docker/                 Dockerfiles, entrypoint, nginx.conf
 docs/                   architecture, requirements, api, development, learning
-requirements/           root-level shims forwarding to backend/requirements/ (pip install from the root)
-requirements.txt        root-level alias for the contributor set
 docker-compose.yml      full stack
 ```
 

@@ -1,8 +1,0 @@
-# Convenience alias for the repository root: `pip install -r requirements.txt`.
-#
-# It installs the contributor set (backend runtime + pytest/ruff), exactly like the documented
-#   pip install -r requirements/development.txt
-# The pinned versions themselves live in backend/requirements/*.txt — edit those, not this file.
-# For a production image use requirements/production.txt instead.
-
--r backend/requirements/development.txt

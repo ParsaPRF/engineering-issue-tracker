@@ -55,18 +55,21 @@ pnpm install
 pnpm dev
 ```
 
-The requirements file is reachable from **either** directory. The pinned versions live in
-`backend/requirements/` (the single source of truth, next to the interpreter they belong to) and a
-one-line shim at the repository root forwards to them, so the same command also works in a terminal
-that sits at the repository root:
+Every path in that block is relative to **`backend/`**, which is where `requirements/`,
+`manage.py`, `pyproject.toml` and `.venv` live next to the code they configure. Run it one directory
+higher and both the install and the management commands fail — the errors name a missing file and
+never mention the working directory, so the checkout looks broken:
 
-```bash
-pip install -r requirements/development.txt   # repo root -> requirements/development.txt (shim)
-pip install -r requirements.txt               # repo root alias, same set
+```
+ERROR: Could not open requirements file: [Errno 2] No such file or directory:
+'requirements/development.txt'                                        # run from the repo root
+
+python: can't open file '...\engineering-issue-tracker\manage.py': [Errno 2] No such file or
+directory                                                             # same cause
 ```
 
-Only the *file* is shimmed, not the virtual environment: the venv still belongs in `backend/.venv`,
-because that is where `manage.py`, `pyproject.toml` and the pinned files live.
+An activated environment shows `(.venv)` in the prompt, which says nothing about the directory you
+are standing in; `cd backend` first.
 
 API docs: <http://127.0.0.1:8000/api/docs/> · Frontend: <http://127.0.0.1:5173>
 
@@ -114,8 +117,6 @@ eng-tracker/
   frontend/            # React + TypeScript + Vite SPA
   docker/              # Dockerfiles, Nginx config, entrypoints
   docs/                # architecture, requirements, api, development, learning
-  requirements/        # root-level shims forwarding to backend/requirements/
-  requirements.txt     # root-level alias for the contributor set
   docker-compose.yml
   .env.example
 ```

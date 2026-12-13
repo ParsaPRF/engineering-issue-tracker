@@ -1,7 +1,0 @@
-# Convenience shim. The pinned file lives in backend/requirements/production.txt (single source of
-# truth; the backend Docker image installs that path from the backend build context).
-#
-# Provided so the command also works when it is run from the repository root.
-# On Windows this additionally pulls gunicorn, which installs but only runs on Unix-like systems.
-
--r ../backend/requirements/production.txt
