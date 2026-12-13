@@ -32,6 +32,10 @@ All notable changes to this project are documented here. The format follows
   set, so the documented command works from either directory. Only the files are shimmed, never the
   pins: `backend/requirements/` stays the single source of truth, and the backend image keeps
   installing the same path from its own build context.
+- **`check_encoding.py` failed on a clean checkout.** The maintenance tool walks every file, skips a
+  suffix list and then requires valid UTF-8; the list knew images and archives but not `.pdf` or
+  `.pptx`, so the presentation deck was read as text and reported as corrupt — a checker that cries
+  wolf on a pristine clone is one people learn to ignore. Documents and fonts are skipped now.
 
 ### Changed
 
