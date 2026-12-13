@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **One command for both development servers: `scripts/dev.ps1`.** `runserver` and `pnpm dev` are two
+  processes, so the documented loop needs two terminals and two directories — and starting either one
+  from the wrong folder is the most common first-run mistake. The script checks the venv,
+  `frontend/node_modules` and ports 8000/5173, applies pending migrations from `backend/`, starts both
+  servers in the same console, waits until each answers, prints the URLs, and stops both when either
+  one exits. It is deliberately not `serve_spa`: that one runs a single process serving the built SPA
+  without hot reload, which suits a demo, not the development loop.
 - **Optional one-port local demo: `manage.py serve_spa`.** One command, one process: Django answers
   the built SPA shell and its assets from `frontend/dist` as well, so the shell, `/assets/*` and the
   API all live on `:8000` and a demo needs no second terminal and no Vite proxy. Build once

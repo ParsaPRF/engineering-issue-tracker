@@ -54,11 +54,10 @@ cd frontend
 pnpm install
 pnpm dev                        # SPA on :5173; proxies /api and /media to :8000
 
-# Prefer ONE command for both halves, on one port, instead of a second terminal? Then:
-#   cd ../frontend && pnpm build && cd ../backend
-#   python manage.py serve_spa        # :8000 = SPA + assets + API, one process, one command
-# (same thing without the command: SERVE_SPA_FROM_DIST=True python manage.py runserver;
-#  details, and why it stays development-only, in "One command for both halves".)
+# Prefer ONE command instead of two terminals? Pick the one that matches the job:
+#   pwsh -File scripts\dev.ps1    # runserver + Vite together, hot reload on both (Ctrl+C stops both)
+#   python manage.py serve_spa    # ONE process serving the *built* SPA too (needs pnpm build; no HMR)
+# (both explained in "One command for both halves" below.)
 ```
 
 Every path in that block is relative to **`backend/`**, which is where `requirements/`,
@@ -79,25 +78,28 @@ are standing in; `cd backend` first.
 
 ### One command for both halves (optional)
 
-The block above needs two shells: Django on `:8000` and Vite on `:5173`. When one command and one
-port are handier (a demo, a screenshot, a manual check), build the SPA once and let `serve_spa` serve
-it next to the API:
+The block above needs two shells: Django on `:8000` and Vite on `:5173`. If you would rather type one
+command, there are two ways — pick the one that matches the job:
 
-```bash
-cd backend
-cd ../frontend && pnpm install && pnpm build && cd ../backend
-python manage.py serve_spa                 # http://127.0.0.1:8000 = shell + assets + API
-python manage.py serve_spa 0.0.0.0:8001    # or another address/port
-```
+| What you want | Command | Trade-off |
+| --- | --- | --- |
+| Both **development servers**, started together (the same two processes as above) | `pwsh -File scripts\dev.ps1` | Hot reload on both sides; two processes behind one command |
+| **One** process that also serves the built SPA (demo, screenshot, manual check) | `python manage.py serve_spa` | No Vite and no hot reload; needs `pnpm build` once |
 
-Everything then comes from one origin — the SPA shell for client-side routes, `/assets/*` for the
-bundle, `/api/v1/*` for the API, `/admin/` and `/health/` untouched. If `frontend/dist` is missing the
-command tells you to run `pnpm build` instead of failing silently. (`SERVE_SPA_FROM_DIST=True` in
-`.env` is the same switch for plain `runserver`, e.g. inside a shell that already exports it.)
+`scripts\dev.ps1` preflights the venv, `frontend/node_modules` and the two ports, applies pending
+migrations from `backend/`, starts both servers in the same console, waits until each answers, prints
+the URLs and stops both when either one exits (Ctrl+C included). On Windows PowerShell 5.1:
+`powershell -ExecutionPolicy Bypass -File scripts\dev.ps1`.
 
-This is a **development convenience, not the deployment path**: the container stack still serves
-`frontend/dist` from Nginx (ADR-014) and the production settings never read the flag — Django is the
-API and the admin, not the static layer.
+`serve_spa` answers the SPA shell for client-side routes, `/assets/*` for the bundle, and leaves
+`/api/*`, `/admin/` and `/health/` to Django — one origin, one port (`:8000` by default,
+`serve_spa 0.0.0.0:8001` otherwise). If `frontend/dist` is missing the command tells you to run
+`pnpm build` instead of failing silently; `SERVE_SPA_FROM_DIST=True` in `.env` is the same switch for
+plain `runserver`.
+
+Neither is the **deployment path**: the container stack serves `frontend/dist` from Nginx (ADR-014)
+and the production settings never read the flag — Django is the API and the admin, not the static
+layer.
 
 API docs: <http://127.0.0.1:8000/api/docs/> · Frontend: <http://127.0.0.1:5173>
 

@@ -39,6 +39,18 @@ PostgreSQL instead.
 
 Then: API <http://127.0.0.1:8000/api/docs/>, health <http://127.0.0.1:8000/health/>.
 
+Two terminals is the default, but one command is enough if you prefer it:
+
+```powershell
+pwsh -File scripts\dev.ps1     # PowerShell 7 (also macOS/Linux); adds a migrate preflight
+powershell -ExecutionPolicy Bypass -File scripts\dev.ps1    # Windows PowerShell 5.1
+```
+
+It checks the venv, `frontend/node_modules` and the two ports, applies pending migrations from
+`backend/`, starts both servers in the same console, waits until each answers, prints the URLs and
+stops both when either exits. `manage.py serve_spa` is **not** that: it runs a single process serving
+the built SPA without hot reload (see the frontend section).
+
 Devices without Redis: keep `CELERY_TASK_ALWAYS_EAGER=True` in `.env` so notification tasks run
 inline. With Redis available, set it to `False` and run `celery -A config worker -l info`.
 
