@@ -1,0 +1,7 @@
+# Convenience shim. The pinned file lives in backend/requirements/base.txt (single source of truth).
+#
+# Runtime dependencies only — no test/lint tooling. Normal installs should use
+# requirements/development.txt (local development) or requirements/production.txt (deployed image),
+# both of which already include this file.
+
+-r ../backend/requirements/base.txt

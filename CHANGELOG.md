@@ -21,6 +21,18 @@ All notable changes to this project are documented here. The format follows
   any test whose name merely mentioned PostgreSQL was silently skipped on SQLite — exactly the
   silent-skip failure the hook exists to prevent. It now skips on the marker only.
 
+- **The first command of the quick start failed on the *path*, not on the packages.**
+  `pip install -r requirements/development.txt` raised `ERROR: Could not open requirements file:
+  [Errno 2] No such file or directory: 'requirements/development.txt'`. The pins live in
+  `backend/requirements/` — next to the interpreter, `manage.py` and `pyproject.toml`, which is the
+  right home for them — but a terminal in a fresh clone starts at the repository root and pip
+  resolves `-r` against the current directory, so the command only worked after `cd backend` and
+  nothing in the error mentioned the working directory. `requirements/{base,development,production}.txt`
+  at the root now forward to the real files, and a root `requirements.txt` aliases the contributor
+  set, so the documented command works from either directory. Only the files are shimmed, never the
+  pins: `backend/requirements/` stays the single source of truth, and the backend image keeps
+  installing the same path from its own build context.
+
 ### Changed
 
 - `build_databases()` in `config/settings/base.py` is now the single place the SQLite and

@@ -55,6 +55,19 @@ pnpm install
 pnpm dev
 ```
 
+The requirements file is reachable from **either** directory. The pinned versions live in
+`backend/requirements/` (the single source of truth, next to the interpreter they belong to) and a
+one-line shim at the repository root forwards to them, so the same command also works in a terminal
+that sits at the repository root:
+
+```bash
+pip install -r requirements/development.txt   # repo root -> requirements/development.txt (shim)
+pip install -r requirements.txt               # repo root alias, same set
+```
+
+Only the *file* is shimmed, not the virtual environment: the venv still belongs in `backend/.venv`,
+because that is where `manage.py`, `pyproject.toml` and the pinned files live.
+
 API docs: <http://127.0.0.1:8000/api/docs/> · Frontend: <http://127.0.0.1:5173>
 
 ## Quick start (Docker Compose)
@@ -96,11 +109,13 @@ eng-tracker/
       audit/           # append-only audit trail
       reports/         # dashboard aggregation (no models)
     common/            # abstract models, permissions, pagination, exception envelope
-    requirements/      # base/development/production/test pins
+    requirements/      # base/development/production pins (single source of truth)
     manage.py
   frontend/            # React + TypeScript + Vite SPA
   docker/              # Dockerfiles, Nginx config, entrypoints
   docs/                # architecture, requirements, api, development, learning
+  requirements/        # root-level shims forwarding to backend/requirements/
+  requirements.txt     # root-level alias for the contributor set
   docker-compose.yml
   .env.example
 ```

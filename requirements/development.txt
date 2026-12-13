@@ -1,0 +1,10 @@
+# Convenience shim. The pinned file lives in backend/requirements/development.txt — that is the
+# single source of truth and the file you edit when a dependency changes.
+#
+# Why this file exists: a fresh clone is opened at the repository root, so
+#   pip install -r requirements/development.txt
+# is the command people actually type. The backend interpreter/venv, however, lives in backend/
+# (see README "Quick start"), and the real pins sit next to it. pip resolves a `-r` path relative
+# to the requirements file that contains it, so this one-line forward works from any directory.
+
+-r ../backend/requirements/development.txt

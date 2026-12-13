@@ -1,5 +1,7 @@
 # Development dependencies: what a contributor needs to run, test and lint the project locally.
-# Install with:  pip install -r requirements/development.txt
+# Single source of truth for the contributor set.
+# Install with:  pip install -r requirements/development.txt      (from backend/)
+#         or:   pip install -r requirements/development.txt      (from the repo root: forwards here)
 
 -r base.txt
 
