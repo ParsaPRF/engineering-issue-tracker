@@ -42,9 +42,12 @@ Then: API <http://127.0.0.1:8000/api/docs/>, health <http://127.0.0.1:8000/healt
 Two terminals is the default, but one command is enough if you prefer it:
 
 ```powershell
-pwsh -File scripts\dev.ps1     # PowerShell 7 (also macOS/Linux); adds a migrate preflight
+pwsh -File scripts\dev.ps1                                  # PowerShell 7
 powershell -ExecutionPolicy Bypass -File scripts\dev.ps1    # Windows PowerShell 5.1
 ```
+
+Windows only (it uses `Get-NetTCPConnection` and `taskkill /T`); on macOS/Linux the two documented
+commands are already all you need.
 
 It checks the venv, `frontend/node_modules` and the two ports, applies pending migrations from
 `backend/`, starts both servers in the same console, waits until each answers, prints the URLs and

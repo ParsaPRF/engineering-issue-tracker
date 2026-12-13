@@ -6,8 +6,12 @@
 # script starts both, exactly as documented (no Docker, no build, hot reload on both sides), waits
 # until both answer, prints the URLs, and stops both when either one exits.
 #
-#   powershell -ExecutionPolicy Bypass -File scripts\dev.ps1
-#   pwsh -File scripts/dev.ps1                     # PowerShell 7, also on macOS/Linux
+#   powershell -ExecutionPolicy Bypass -File scripts\dev.ps1    # Windows PowerShell 5.1
+#   pwsh -File scripts/dev.ps1                                  # PowerShell 7
+#
+# Windows only: the port check uses Get-NetTCPConnection and stopping the pair uses taskkill /T.
+# On macOS/Linux run the two documented commands (they need nothing else), or port this script's
+# Stop-Both to `kill -- -$pid` / a process group.
 #
 # Options:
 #   -NoMigrate   skip the idempotent `manage.py migrate` preflight
