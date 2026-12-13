@@ -51,8 +51,7 @@ commands are already all you need.
 
 It checks the venv, `frontend/node_modules` and the two ports, applies pending migrations from
 `backend/`, starts both servers in the same console, waits until each answers, prints the URLs and
-stops both when either exits. `manage.py serve_spa` is **not** that: it runs a single process serving
-the built SPA without hot reload (see the frontend section).
+stops both when either exits.
 
 Devices without Redis: keep `CELERY_TASK_ALWAYS_EAGER=True` in `.env` so notification tasks run
 inline. With Redis available, set it to `False` and run `celery -A config worker -l info`.
@@ -64,32 +63,10 @@ cd frontend
 pnpm install
 pnpm dev        # http://127.0.0.1:5173, proxies /api and /media to :8000
 pnpm build      # production bundle; also runs tsc
-                # after a build you can run BOTH halves on one port — see the note below
 ```
 
 The Vite dev server proxies the API, so the browser sees a **single origin** — which is what makes
 cookie authentication work without CORS gymnastics.
-
-### Serving the built SPA from Django (optional, development only)
-
-`pnpm dev` is the normal loop. When one command and one port are handier (demo, screenshot, manual
-check), build once and let Django serve the result too:
-
-```bash
-cd frontend && pnpm build && cd ../backend
-python manage.py serve_spa                      # :8000 = shell + /assets + /api
-python manage.py serve_spa 127.0.0.1:8001       # another address/port
-python manage.py serve_spa --noreload           # no autoreloader
-```
-
-How it is wired: `serve_spa` points `ROOT_URLCONF` at `config/spa_urls.py` for the life of the process
-and restores it afterwards; that module appends two routes to `config.urls` and nothing else
-(`common/spa.py` serves them). The catch-all excludes `api/`, `admin/`, `health/`, `static/`,
-`media/` and `assets/`, so an unknown `/api/v1/...` path still returns the API's 404 rather than the
-shell; a missing `frontend/dist` is a `CommandError` naming the build command. `SERVE_SPA_FROM_DIST=True`
-in `.env` is the equivalent switch for plain `runserver`. `production` never reads either: Nginx
-serves `frontend/dist` there and Django stays the API (ADR-014). No `collectstatic` is involved — this
-is a development convenience, not a static-file strategy.
 
 ## 4. Repository map
 

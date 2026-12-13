@@ -36,16 +36,15 @@ powershell -ExecutionPolicy Bypass -File scripts\demo_up.ps1 -LocalOnly
 همان قابلیت‌ها کار می‌کند؛ فقط PostgreSQL/Redis/S3 واقعی نیستند. اگر این هم نشد، مستندات + Swagger +
 تست‌ها را نشان بده (بخش ۷).
 
-**گزینه‌ی تک‌دستوری (اگر می‌خواهی فقط یک پروسه بالا باشد):** بعد از یک‌بار build فرانت، هر دو طرف از
-همان Django سرو می‌شوند و نیازی به ترمینال دوم نیست:
+**گزینه‌ی تک‌دستوری (اگر دو ترمینال دست‌وپاگیر شد):** یک فرمان، همان دو سرور، با hot reload:
 
 ```powershell
-cd frontend; pnpm build; cd ..\backend
-python manage.py serve_spa            # http://127.0.0.1:8000 = اپ + API
+pwsh -File scripts\dev.ps1      # runserver + Vite با هم؛ Ctrl+C هر دو را می‌بندد
 ```
 
-اگر `frontend/dist` نباشد، خودِ دستور می‌گوید `pnpm build` را بزن (۴۰۴ گنگ نمی‌دهد). جزئیات و دلیل
-اینکه این فقط برای توسعه است (نه مسیر دیپلوی): بخش «One command for both halves» در README.
+این اسکریپت اول venv و `node_modules` و پورت‌ها را چک می‌کند، migrate را می‌زند، بعد هر دو را بالا
+می‌آورد و آدرس‌ها را چاپ می‌کند. (فقط ویندوز؛ جزئیات: بخش «One command instead of two terminals» در
+README.) برای دموی کامل با داکر همان `scripts\demo_up.ps1` سر جای خودش است.
 
 ---
 

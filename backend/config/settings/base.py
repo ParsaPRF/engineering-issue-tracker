@@ -34,11 +34,6 @@ ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# Where `pnpm build` writes the SPA (repository root / frontend / dist). Nginx serves this directory
-# in the container stack; only the opt-in `SERVE_SPA_FROM_DIST` development flag lets Django read it
-# (see common/spa.py for why that stays out of the deployment path).
-FRONTEND_DIST_DIR = env("FRONTEND_DIST_DIR", default=str(PROJECT_ROOT / "frontend" / "dist"))
-
 # -----------------------------------------------------------------------------
 # Applications
 # -----------------------------------------------------------------------------

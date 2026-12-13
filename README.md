@@ -54,10 +54,8 @@ cd frontend
 pnpm install
 pnpm dev                        # SPA on :5173; proxies /api and /media to :8000
 
-# Prefer ONE command instead of two terminals? Pick the one that matches the job:
-#   pwsh -File scripts\dev.ps1    # runserver + Vite together, hot reload on both (Ctrl+C stops both)
-#   python manage.py serve_spa    # ONE process serving the *built* SPA too (needs pnpm build; no HMR)
-# (both explained in "One command for both halves" below.)
+# ...or start both halves with one command (Windows, from the repo root):
+#   pwsh -File scripts\dev.ps1     # see "One command instead of two terminals" below
 ```
 
 Every path in that block is relative to **`backend/`**, which is where `requirements/`,
@@ -76,30 +74,24 @@ directory                                                             # same cau
 An activated environment shows `(.venv)` in the prompt, which says nothing about the directory you
 are standing in; `cd backend` first.
 
-### One command for both halves (optional)
+### One command instead of two terminals (optional)
 
-The block above needs two shells: Django on `:8000` and Vite on `:5173`. If you would rather type one
-command, there are two ways — pick the one that matches the job:
+The block above needs two shells: Django on `:8000` and Vite on `:5173`. When one command is handier
+(a long session, or a machine where a stray terminal gets closed by accident), Windows users can start
+both with:
 
-| What you want | Command | Trade-off |
-| --- | --- | --- |
-| Both **development servers**, started together (the same two processes as above) | `pwsh -File scripts\dev.ps1` | Hot reload on both sides; two processes behind one command |
-| **One** process that also serves the built SPA (demo, screenshot, manual check) | `python manage.py serve_spa` | No Vite and no hot reload; needs `pnpm build` once |
+```powershell
+pwsh -File scripts\dev.ps1                                  # PowerShell 7
+powershell -ExecutionPolicy Bypass -File scripts\dev.ps1    # Windows PowerShell 5.1
+```
 
-`scripts\dev.ps1` preflights the venv, `frontend/node_modules` and the two ports, applies pending
-migrations from `backend/`, starts both servers in the same console, waits until each answers, prints
-the URLs and stops both when either one exits (Ctrl+C included). On Windows PowerShell 5.1:
-`powershell -ExecutionPolicy Bypass -File scripts\dev.ps1`.
+It runs the same loop, not a different one — the same `runserver` and the same `pnpm dev` processes,
+hot reload included. Before starting anything it checks `backend\.venv`, `frontend\node_modules` and
+ports 8000/5173, applies pending migrations from `backend/`, then waits until both answer and prints
+the two URLs. Ctrl+C, or either process dying, stops both.
 
-`serve_spa` answers the SPA shell for client-side routes, `/assets/*` for the bundle, and leaves
-`/api/*`, `/admin/` and `/health/` to Django — one origin, one port (`:8000` by default,
-`serve_spa 0.0.0.0:8001` otherwise). If `frontend/dist` is missing the command tells you to run
-`pnpm build` instead of failing silently; `SERVE_SPA_FROM_DIST=True` in `.env` is the same switch for
-plain `runserver`.
-
-Neither is the **deployment path**: the container stack serves `frontend/dist` from Nginx (ADR-014)
-and the production settings never read the flag — Django is the API and the admin, not the static
-layer.
+It is a development launcher and nothing more: it changes no setting, adds no server and touches no
+deployment. On macOS/Linux the two commands in the block above are already all you need.
 
 API docs: <http://127.0.0.1:8000/api/docs/> · Frontend: <http://127.0.0.1:5173>
 
@@ -147,6 +139,7 @@ eng-tracker/
   frontend/            # React + TypeScript + Vite SPA
   docker/              # Dockerfiles, Nginx config, entrypoints
   docs/                # architecture, requirements, api, development, learning
+  scripts/             # dev.ps1 (both dev servers, one command), demo_up.ps1, verify_stack.sh
   docker-compose.yml
   .env.example
 ```

@@ -16,8 +16,9 @@
 # Options:
 #   -NoMigrate   skip the idempotent `manage.py migrate` preflight
 #
-# Not the same thing as `manage.py serve_spa`: that one runs ONE process and serves the *built* SPA
-# (no Vite, no hot reload). Use it for a demo or a screenshot; use this script for development.
+# Two processes behind one command is the point: this runs the exact development loop from the
+# documentation, hot reload included. For the whole stack (PostgreSQL, Redis, worker, Nginx) use
+# `docker compose up --build`; for a production-like single origin, that is the containers.
 #
 # PowerShell 5.1 note: this script deliberately does NOT set $ErrorActionPreference='Stop'. With that
 # setting every native command that writes to stderr (runserver and pnpm both do) becomes a
