@@ -35,6 +35,7 @@ chrome --headless=new --disable-gpu --no-pdf-header-footer `
 
 ## محتوا از کجا می‌آید؟
 
-همان مستندات مخزن، ساده‌شده برای مخاطب تازه‌کار: `README.md`، `docs/architecture/*`،
-`docs/development/development-guide.md`، `docker-compose.yml`، و فایل‌های requirements. اگر یکی از
-آن‌ها عوض شد، این دفترچه هم باید همان تغییر را بگیرد.
+از خود کد و پیکربندی مخزن، ساده‌شده برای مخاطب تازه‌کار: `README.md`، `docker-compose.yml`،
+`backend/requirements/*.txt`، `frontend/package.json` و کامنت‌های `config/settings/` و
+`apps/*/` — به‌علاوه‌ی رفتار واقعی دستورها که یک‌بار اجرا و ثبت شده است. اگر یکی از این‌ها عوض شد،
+این دفترچه هم باید همان تغییر را بگیرد؛ تاریخچه‌ی تغییرها در `CHANGELOG.md` است.

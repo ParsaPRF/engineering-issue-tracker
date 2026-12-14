@@ -70,7 +70,7 @@ function Test-Url($url) {
 Say "preflight"
 
 if (-not (Test-Path $python)) {
-    Fail "backend\.venv\Scripts\python.exe is missing" "see docs/development/development-guide.md section 2"
+    Fail "backend\.venv\Scripts\python.exe is missing" "see docs\manual\manual-fa.pdf (section 5: backend setup)"
 }
 if (-not (Test-Path (Join-Path $frontend "node_modules"))) {
     Fail "frontend\node_modules is missing" "run: cd frontend && pnpm install"

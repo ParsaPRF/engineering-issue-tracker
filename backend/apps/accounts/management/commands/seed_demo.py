@@ -109,8 +109,7 @@ class Command(BaseCommand):
     # granularity for a seeding command: progress survives a failure, locks are short, and a
     # half-seeded database can simply be re-run (the command is idempotent). A single mega-transaction
     # also exposed an environment-specific SQLite failure ("unable to open database file") when an
-    # audit write followed a project creation inside the same long transaction — documented in
-    # docs/development/testing-guide.md.
+    # audit write followed a project creation inside the same long transaction.
     def handle(self, *args, **options):
         users = self._seed_users()
         project = self._seed_project(options["project_key"], users)

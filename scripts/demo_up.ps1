@@ -84,7 +84,7 @@ function Set-EnvValue($key, $value) {
 if ($LocalOnly) {
     Say "starting the local development servers (no Docker)"
     $python = Join-Path $repo "backend\.venv\Scripts\python.exe"
-    if (-not (Test-Path $python)) { Stop-Demo "backend\.venv is missing; see docs/development/development-guide.md" }
+    if (-not (Test-Path $python)) { Stop-Demo "backend\.venv is missing; see docs\manual\manual-fa.pdf (section 5)" }
     if (-not (Test-PortFree 8000)) { Stop-Demo "port 8000 is busy; stop whatever uses it" }
     if (-not (Test-PortFree 5173)) { Stop-Demo "port 5173 is busy; stop whatever uses it" }
 

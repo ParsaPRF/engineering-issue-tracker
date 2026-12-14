@@ -193,7 +193,7 @@ def test_logout_ends_the_session(client_for):
 
 def test_me_requires_authentication(api_client):
     # Session authentication offers no WWW-Authenticate challenge, so DRF reports the missing
-    # credentials as 403 rather than 401. Documented in docs/api/api-overview.md.
+    # credentials as 403 rather than 401.
     assert api_client.get(ME_URL).status_code == 403
 
 

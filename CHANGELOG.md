@@ -59,7 +59,22 @@ All notable changes to this project are documented here. The format follows
 
 - `build_databases()` in `config/settings/base.py` is now the single place the SQLite and
   PostgreSQL `DATABASES` mapping is built; `development` and `test` reuse it instead of keeping
-  copies that can drift. Documented in ADR-008, the development guide and `.env.example`.
+  copies that can drift. Documented in `.env.example` and the project manual.
+
+### Removed
+
+- **The `docs/` tree, except the manual.** `docs/architecture`, `docs/requirements`, `docs/api`,
+  `docs/development`, `docs/learning` and `docs/presentation` are gone: the deliverable is one
+  step-by-step manual (`docs/manual/` — PDF plus editable HTML source), and two sources of truth for
+  "how do I run this" were worse than one. Everything that pointed at the removed files was
+  repointed: the README documentation map, the repository map, the OpenAPI row in the status table,
+  the closing "how to verify" paragraph, a requirements comment, two code comments and the error
+  hints of both launcher scripts. The API reference was already generated from the code
+  (`/api/schema/`, `/api/docs/`, `/api/redoc/`), which is the one form of API documentation that
+  cannot drift away from the code.
+- Short markers such as `ADR-008` and `FR-3.2` still appear in code comments and test docstrings.
+  They are historical labels rather than links, and the manual describes the decisions they name.
+  Removing them mechanically would have rewritten sentences in forty files for no gain.
 
 ## [1.0.2] — 2026-11-22
 

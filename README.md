@@ -20,22 +20,13 @@ apps with their own models, services, API and tests.
 
 | Document | Contents |
 | --- | --- |
-| [Project manual — PDF, Persian](docs/manual/manual-fa.pdf) | from clone to running, every library in plain language, local vs Docker on Windows and Linux, a demo scenario, troubleshooting and a glossary — [editable source](docs/manual/manual.html) |
-| [System overview](docs/architecture/system-overview.md) | product, actors, topology, layering rules |
-| [Architecture decisions](docs/architecture/architecture-decisions.md) | 15 ADRs: context, options, decision, consequences |
-| [Module responsibilities](docs/architecture/module-responsibilities.md) | what each app owns and provides |
-| [ERD](docs/architecture/erd.md) | entities, fields, constraints, indexes, deletion behaviour |
-| [Workflow](docs/architecture/workflow.md) | states, transition table, guards, side effects |
-| [Functional requirements](docs/requirements/functional-requirements.md) | FR-1 … FR-10 with verification pointers |
-| [Non-functional requirements](docs/requirements/non-functional-requirements.md) | security, performance, reliability, operability |
-| [Use cases](docs/requirements/use-cases.md) | UC-01 … UC-17 |
-| [Assumptions and open questions](docs/requirements/assumptions-and-open-questions.md) | reversible assumptions, questions, environment constraints |
-| [API overview](docs/api/api-overview.md) | endpoint reference and error envelope |
-| [Development guide](docs/development/development-guide.md) | how to run, test, and extend |
-| [Testing guide](docs/development/testing-guide.md) | test layout, markers, writing new tests |
-| [Deployment guide](docs/development/deployment-guide.md) | Docker Compose, Nginx, TLS, backups, hardening |
-| [Developer learning guide](docs/learning/developer-learning-guide.md) | mentor-mode explanations per phase |
+| [Project manual — PDF, Persian](docs/manual/manual-fa.pdf) | the documentation: from clone to running, every library in plain language, local vs Docker on Windows and Linux, a demo scenario, troubleshooting and a glossary — [editable source](docs/manual/manual.html), [how to rebuild](docs/manual/README.md) |
 | [Changelog](CHANGELOG.md) | release notes, including the defects found and fixed |
+
+The API reference is generated from the code and cannot drift: OpenAPI 3 at `/api/schema/`, Swagger
+UI at `/api/docs/`, ReDoc at `/api/redoc/`. Short labels such as `ADR-008` in code comments and test
+docstrings are historical markers from the design record that shipped with earlier versions of this
+project; the decisions they name are described in the manual.
 
 ## Quick start (local, no Docker)
 
@@ -139,7 +130,7 @@ eng-tracker/
     manage.py
   frontend/            # React + TypeScript + Vite SPA
   docker/              # Dockerfiles, Nginx config, entrypoints
-  docs/                # architecture, requirements, api, development, learning
+  docs/manual/         # Persian step-by-step manual: PDF + editable HTML source + fonts
   scripts/             # dev.ps1 (both dev servers, one command), demo_up.ps1, verify_stack.sh
   docker-compose.yml
   .env.example
@@ -157,7 +148,7 @@ because files exist** — every row below is a command that was actually execute
 | Lint | `ruff check apps common config tests` | `All checks passed!` |
 | Django checks | `manage.py check` | `System check identified no issues (0 silenced).` |
 | Migrations | `manage.py makemigrations --check --dry-run` | `No changes detected` |
-| OpenAPI schema | `manage.py spectacular --fail-on-warn` | `Errors: 0`, `Warnings: 0`, 51 paths written to `docs/api/openapi.yaml` |
+| OpenAPI schema | `manage.py spectacular --fail-on-warn` | `Errors: 0`, `Warnings: 0`, 51 paths; served at `/api/schema/`, `/api/docs/`, `/api/redoc/` |
 | Demo data | `manage.py seed_demo` (twice) | 5 users, 1 project, 4 components, 6 tickets; second run created nothing (idempotent) |
 | Full stack | `docker compose up --build -d` + `scripts/verify_stack.sh` | 7 services healthy; Nginx serves the SPA and proxies the API; `/health/` reports `database ok, redis ok` |
 | Object storage round trip | upload + download through the API | stored under a random key in the S3 bucket, downloaded byte-identically, no public URL exposed |
@@ -188,6 +179,5 @@ because files exist** — every row below is a command that was actually execute
   keeps objects in memory. Use MinIO, SeaweedFS, Ceph RGW or real S3 — one env var — if attachments
   must survive `docker compose down`.
 
-See [docs/development/testing-guide.md](docs/development/testing-guide.md) §7 and
-[docs/development/deployment-guide.md](docs/development/deployment-guide.md) §11 for the exact list and
-how to verify each item.
+How to verify them, and what to look at instead, is written up in the manual: [local setup, Docker,
+troubleshooting and checklists](docs/manual/manual-fa.pdf).

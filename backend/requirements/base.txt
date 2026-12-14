@@ -1,8 +1,8 @@
 # Runtime dependencies, pinned to the versions actually resolved and executed in this project.
 #
 # Verification date: 2026-11-15, Python 3.14.2.
-# Every pin below was installed and exercised by the test suite; see
-# docs/development/testing-guide.md for the recorded command output.
+# Every pin below was installed and exercised by the test suite and by the running stack; the
+# project manual (docs/manual/manual-fa.pdf) records the same commands in plain language.
 #
 # Deliberately absent:
 #   * djangorestframework-simplejwt - session authentication is the chosen strategy (ADR-003).
