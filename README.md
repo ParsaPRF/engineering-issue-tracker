@@ -20,6 +20,7 @@ apps with their own models, services, API and tests.
 
 | Document | Contents |
 | --- | --- |
+| [Project manual — PDF, Persian](docs/manual/manual-fa.pdf) | from clone to running, every library in plain language, local vs Docker on Windows and Linux, a demo scenario, troubleshooting and a glossary — [editable source](docs/manual/manual.html) |
 | [System overview](docs/architecture/system-overview.md) | product, actors, topology, layering rules |
 | [Architecture decisions](docs/architecture/architecture-decisions.md) | 15 ADRs: context, options, decision, consequences |
 | [Module responsibilities](docs/architecture/module-responsibilities.md) | what each app owns and provides |

@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>راهنمای پروژه ردیاب مسائل مهندسی</title>
+<style>
+  @font-face { font-family: 'Vazirmatn'; src: url('fonts/Vazirmatn-Regular.ttf'); font-weight: 400; }
+  @font-face { font-family: 'Vazirmatn'; src: url('fonts/Vazirmatn-Medium.ttf'); font-weight: 500; }
+  @font-face { font-family: 'Vazirmatn'; src: url('fonts/Vazirmatn-SemiBold.ttf'); font-weight: 600; }
+  @font-face { font-family: 'Vazirmatn'; src: url('fonts/Vazirmatn-Bold.ttf'); font-weight: 700; }
+
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    font-size: 11pt; line-height: 1.95; color: #1f2430;
+    margin: 0; padding: 0;
+  }
+  h1, h2, h3, h4 { line-height: 1.55; color: #10233f; page-break-after: avoid; }
+  h2 {
+    font-size: 17pt; margin: 0 0 10px; padding-bottom: 6px;
+    border-bottom: 3px solid #2a6df4;
+  }
+  h3 { font-size: 13.5pt; margin: 22px 0 8px; color: #12457f; }
+  h4 { font-size: 11.8pt; margin: 16px 0 6px; }
+  p { margin: 0 0 10px; text-align: justify; }
+  ul, ol { margin: 0 0 12px; padding-inline-start: 22px; }
+  li { margin-bottom: 5px; }
+  code, kbd {
+    font-family: Consolas, 'Courier New', monospace; direction: ltr; unicode-bidi: embed;
+    background: #eef1f6; color: #0f2f5c; padding: 1px 5px; border-radius: 4px;
+    font-size: 9.6pt;
+  }
+  pre {
+    direction: ltr; text-align: left; background: #0f1b2d; color: #e8eef8;
+    padding: 11px 14px; border-radius: 8px; font-family: Consolas, monospace;
+    font-size: 9.4pt; line-height: 1.65; white-space: pre-wrap; word-break: break-word;
+    margin: 8px 0 14px;
+  }
+  pre .c { color: #8fa6c4; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 10px 0 16px;
+    font-size: 9.9pt; page-break-inside: auto;
+  }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid #cfd8e6; padding: 6px 9px; text-align: right; vertical-align: top; }
+  th { background: #eaf1fe; color: #0d2a52; font-weight: 600; }
+  tr:nth-child(even) td { background: #fafcff; }
+  .mono { font-family: Consolas, monospace; direction: ltr; unicode-bidi: embed; font-size: 9.5pt; }
+  .callout {
+    background: #f1f7ff; border-right: 5px solid #2a6df4; border-radius: 8px;
+    padding: 10px 14px; margin: 12px 0 16px; page-break-inside: avoid;
+  }
+  .callout .title { font-weight: 700; color: #12457f; display: block; margin-bottom: 3px; }
+  .warn { background: #fff8ec; border-right-color: #ef9c1f; }
+  .warn .title { color: #9a6107; }
+  .danger { background: #fff2f2; border-right-color: #e05555; }
+  .danger .title { color: #a01c1c; }
+  .good { background: #f0fbf3; border-right-color: #2f9e54; }
+  .good .title { color: #1c6b38; }
+  .page-break { page-break-before: always; }
+  @media screen {
+    body { max-width: 210mm; margin: 0 auto; padding: 12mm 15mm; background: #eef2f7; }
+    section { background: #fff; }
+    .page-break { margin-top: 14mm; border-top: 1px dashed #c9d4e3; padding-top: 6mm; }
+  }
+  .toc { font-size: 11pt; }
+  .toc ol { margin-bottom: 4px; }
+  .toc li { margin-bottom: 2px; }
+  .cover { height: 252mm; display: flex; flex-direction: column; justify-content: center; }
+  .cover .kicker { color: #2a6df4; font-weight: 700; letter-spacing: 1px; font-size: 11pt; }
+  .cover h1 { font-size: 24pt; margin: 10px 0 6px; line-height: 1.45; overflow-wrap: break-word; }
+  .cover .sub { font-size: 14pt; color: #3d4a60; margin-bottom: 26px; }
+  .cover .meta { font-size: 10.5pt; color: #5b6879; border-top: 2px solid #e3e9f2; padding-top: 14px; }
+  .tag { display: inline-block; background: #eaf1fe; color: #12457f; border-radius: 999px; padding: 1px 10px; font-size: 9.4pt; margin: 0 0 0 4px; }
+  .flow {
+    direction: ltr; text-align: center; font-family: Consolas, monospace; font-size: 9.6pt;
+    background: #f7faff; border: 1px dashed #b9c9e2; border-radius: 8px; padding: 10px 8px;
+    margin: 10px 0 16px; line-height: 2;
+  }
+  .nowrap { white-space: nowrap; }
+  .small { font-size: 9.6pt; color: #5b6879; }
+  .divider { height: 1px; background: #e3e9f2; margin: 18px 0; }
+  .nobreak { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <span class="kicker">دفترچه راهنما • نسخه ۱.۰</span>
+  <h1>ردیاب مسائل مهندسی<br />از صفر تا اجرا</h1>
+  <p class="sub">همراه قدم‌به‌قدم برای کسی که می‌خواهد این پروژه را روی کامپیوتر خودش اجرا کند — ویندوز یا لینوکس، با داکر یا بدون داکر</p>
+  <div class="meta">
+    <p style="margin:0 0 6px">این دفترچه فرض می‌کند هیچ چیز از این پروژه نمی‌دانی. هر جا واژه‌ی فنی می‌آید، همان‌جا با زبان ساده توضیح داده می‌شود.</p>
+    <p style="margin:0" class="small">فونت: وزیرمتن (پروانه OFL) — خوانایی نزدیک به فونت «میخک»</p>
+  </div>
+</section>
+
+<!-- ============ TOC ============ -->
+<section class="page-break toc">
+  <h2>فهرست</h2>
+  <ol>
+    <li>این پروژه چه داستانی دارد؟ و نقش ما در آن چیست</li>
+    <li>نقشه‌ی ساختمان: سه طبقه‌ای که با هم حرف می‌زنند</li>
+    <li>همه‌ی کتابخانه‌ها، یکی‌یکی و به زبان ساده</li>
+    <li>قبل از شروع: چه چیزهایی باید روی کامپیوتر نصب باشد</li>
+    <li>راه‌اندازی حالت عادی (بدون داکر) — قدم به قدم</li>
+    <li>راه‌اندازی با داکر — چرا و چگونه</li>
+    <li>اولین کارهای واقعی در برنامه (سناریوی نمایشی)</li>
+    <li>عیب‌یابی: خطاهای واقعی و درمانشان</li>
+    <li>برگه‌ی تقلب: دستورهای روزمره</li>
+    <li>واژه‌نامه‌ی کوچک</li>
+    <li>جمع‌بندی: نقش‌های ما در یک نگاه</li>
+  </ol>
+
+  <div class="callout">
+    <span class="title">این دفترچه به چه کار می‌آید؟</span>
+    سه کار: (۱) بفهمی سیستم چه کاری می‌کند و چرا این‌جوری ساخته شده؛ (۲) با یک دستور روی سیستم خودت بالا بیاوری‌اش؛ (۳) وقتی خطا دیدی، بدانی معنی خطا چیست و چه کار کنی.
+  </div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="page-break" id="s1">
+  <h2>۱. این پروژه چه داستانی دارد؟</h2>
+
+  <p>یک کارگاه بزرگ را تصور کن که سی نفر در آن کار می‌کنند. مشتری زنگ می‌زند: «سفارش من خراب است.» یک نفر آن را در واتساپ می‌نویسد، یکی ایمیل می‌کند، یکی روی یک کاغذ یادداشت می‌کند. سه روز بعد هیچ‌کس نمی‌داند آن سفارش چه شد، چه کسی رویش کار می‌کرد و چرا بسته شد.</p>
+
+  <p>این پروژه همان مشکل را حل می‌کند: یک دفتر مرکزی که همه‌ی «مسئله‌ها» در آن ثبت می‌شوند، به یک نفر داده می‌شوند، از چند مرحله‌ی مشخص می‌گذرند و هر کاری که رویشان انجام می‌شود، ثبت می‌ماند. اسم این دفتر مرکزی «سیستم ردیاب بلیت» است. «بلیت» یعنی همان برگه‌ی یک مسئله.</p>
+
+  <div class="callout">
+    <span class="title">به زبان ساده‌تر</span>
+    فکر کن دفتر مشقِ کلاس است: هر کس تکلیفش را می‌نویسد، معلم آن را می‌بیند، علامت می‌زند و آخرش نمره می‌گیرد. این سیستم همان دفتر است، ولی برای یک تیم مهندسی و با ثبت دقیق «چه کسی، چه وقت، چه کاری کرد».
+  </div>
+
+  <h3>۱.۱ چهار نقش آدم‌ها</h3>
+  <p>هر کسی که وارد سیستم می‌شود یکی از چهار نقش را دارد. نقش یعنی «چه کارهایی اجازه دارم بکنم».</p>
+
+  <table>
+    <tr><th style="width:22%">نقش</th><th>به زبان ساده</th><th style="width:34%">چه کارهایی می‌کند</th></tr>
+    <tr><td><b>مدیر سیستم</b><br /><span class="mono small">ADMIN</span></td><td>سرپرست کل سیستم</td><td>کاربران و نقش‌ها را مدیریت می‌کند، همه‌ی پروژه‌ها را می‌بیند، به همه‌ی گزارش‌ها دسترسی دارد.</td></tr>
+    <tr><td><b>مدیر پروژه</b><br /><span class="mono small">PROJECT_MANAGER</span></td><td>مسئول یک پروژه</td><td>پروژه می‌سازد، عضو اضافه می‌کند، بلیت‌ها را دسته‌بندی و تخصیص می‌دهد و چرخه‌ی کار را جلو می‌برد.</td></tr>
+    <tr><td><b>مهندس</b><br /><span class="mono small">ENGINEER</span></td><td>کسی که کار را انجام می‌دهد</td><td>بلیت‌های تخصیص‌یافته را می‌برد تا «در حال انجام»، «در بازبینی»، کامنت می‌گذارد، فایل ضمیمه می‌کند.</td></tr>
+    <tr><td><b>گزارش‌دهنده</b><br /><span class="mono small">REPORTER</span></td><td>کسی که مسئله را پیدا کرده</td><td>مسئله را ثبت می‌کند، پیگیری می‌کند، اگر رفع نشده بود دوباره بازش می‌کند.</td></tr>
+  </table>
+
+  <p>نکته‌ی مهم: در این سیستم یک نفر «در کل سیستم» نقش دارد و «در هر پروژه» جایگاه جداگانه. یعنی می‌شود در پروژه‌ی الف مدیر بود و در پروژه‌ی ب فقط عضو عادی. قدرت واقعی هر نفر = نقش سیستمی <b>ضرب‌در</b> عضویت در همان پروژه.</p>
+
+  <h3>۱.۲ چرخه‌ی زندگی یک بلیت</h3>
+  <p>یک بلیت از لحظه‌ی تولد تا بسته شدن، فقط از راه‌های مشخصی می‌تواند حرکت کند. این یعنی «هیچ بلیتی بی‌دلیل نمی‌پرد».</p>
+
+  <div class="flow">
+    NEW &nbsp;→&nbsp; TRIAGED &nbsp;→&nbsp; IN_PROGRESS &nbsp;→&nbsp; IN_REVIEW &nbsp;→&nbsp; RESOLVED &nbsp;→&nbsp; CLOSED
+  </div>
+
+  <table>
+    <tr><th style="width:26%">وضعیت</th><th>یعنی چه؟</th></tr>
+    <tr><td class="mono">NEW</td><td>ثبت شده، هنوز کسی نگاهش نکرده.</td></tr>
+    <tr><td class="mono">TRIAGED</td><td>پذیرفته شده که کار واقعی است؛ اولویت دارد و آماده‌ی شروع است.</td></tr>
+    <tr><td class="mono">IN_PROGRESS</td><td>یک نفر دارد رویش کار می‌کند (باید مسئول داشته باشد).</td></tr>
+    <tr><td class="mono">IN_REVIEW</td><td>درست شده، منتظر تأیید است.</td></tr>
+    <tr><td class="mono">RESOLVED</td><td>رفع شد؛ تاریخ رفع ثبت می‌شود.</td></tr>
+    <tr><td class="mono">CLOSED</td><td>تأیید نهایی و تمام.</td></tr>
+    <tr><td class="mono">BLOCKED</td><td>گیر کرده؛ باید دلیلش نوشته شود.</td></tr>
+    <tr><td class="mono">REJECTED</td><td>انجام نمی‌شود؛ باید دلیل نوشته شود.</td></tr>
+    <tr><td class="mono">DUPLICATE</td><td>جای دیگری ثبت شده؛ باید ارجاع داده شود.</td></tr>
+    <tr><td class="mono">REOPENED</td><td>قبلاً بسته شده بود، دوباره زنده شد.</td></tr>
+  </table>
+
+  <p>سه قانون که چرا این جدول لازم است:</p>
+  <ul>
+    <li><b>حرکت غیرمجاز ممکن نیست.</b> نمی‌شود یک بلیت را یک‌ضربه از «ثبت‌شده» به «بسته» برد.</li>
+    <li><b>هر حرکت اجازه‌ی خودش را دارد.</b> رفتن به «رفع شد» کار مدیر است، نه هر کسی.</li>
+    <li><b>هر حرکت یک سند می‌سازد.</b> تاریخچه‌ی وضعیت هم‌زمان با تغییر نوشته می‌شود، پس هرگز با وضعیت فعلی تناقض ندارد.</li>
+  </ul>
+
+  <h3>۱.۳ نقش ما چیست؟</h3>
+  <p>«ما» در این داستان دو نقش دارد و خوب است این دو را از هم جدا کنیم:</p>
+
+  <table>
+    <tr><th style="width:26%">ما در نقش…</th><th>کارمان چیست</th></tr>
+    <tr><td><b>سازنده و نگهدارنده</b></td><td>کد را می‌نویسیم و نگه می‌داریم، سیستم را روی ماشین خودمان و روی سرور بالا می‌آوریم، دیتابیس را مهاجرت می‌دهیم، از داده‌ها بکاپ می‌گیریم و وقتی چیزی خراب شد تعمیرش می‌کنیم. کار روزمره‌ی ما در بخش‌های ۵ و ۶ همین است.</td></tr>
+    <tr><td><b>کاربر و راوی</b></td><td>در یک جلسه یا دمو، خودمان وارد سیستم می‌شویم، یک بلیت می‌سازیم، جلو می‌بریم و توضیح می‌دهیم چه اتفاقی افتاد. سناریوی آماده‌ی این کار در بخش ۷ آمده است.</td></tr>
+  </table>
+
+  <div class="callout good">
+    <span class="title">یک جمله برای حفظ کردن</span>
+    ما دفتر مرکزی نمی‌سازیم که «تکتک کارها را خودش انجام دهد»؛ ما دفتر مرکزی می‌سازیم که «هیچ کاری گم نشود».
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="page-break" id="s2">
+  <h2>۲. نقشه‌ی ساختمان: سه طبقه‌ای که با هم حرف می‌زنند</h2>
+
+  <p>وقتی آدرس سایت را باز می‌کنی، سه چیز با هم کار می‌کنند. اسم‌هایشان ترسناک است، ولی مفهومشان ساده است.</p>
+
+  <table>
+    <tr><th style="width:20%">لایه</th><th style="width:26%">تمثیل</th><th>در این پروژه</th></tr>
+    <tr><td><b>فرانت‌اند</b><br /><span class="mono small">frontend/</span></td><td>ویترین مغازه — چیزی که مشتری می‌بیند و لمس می‌کند</td><td>برنامه‌ای که در مرورگر باز می‌شود: صفحه‌ی بلیت‌ها، داشبورد، فرم‌ها. با React و TypeScript نوشته شده و Vite آن را می‌سازد.</td></tr>
+    <tr><td><b>بک‌اند</b><br /><span class="mono small">backend/</span></td><td>انبار و دفتر حساب — کسی که قانون‌ها را می‌داند و تصمیم می‌گیرد</td><td>یک برنامه‌ی پایتونی با جنگو که API می‌دهد: کیست، چه اجازه‌ای دارد، چه چیزی ذخیره شود، چه انتقالی مجاز است.</td></tr>
+    <tr><td><b>انبارها</b><br /><span class="mono small">db / redis / S3</span></td><td>قفسه‌ها، تابلو اعلانات و گاوصندوق</td><td>پستگرس (داده‌های اصلی)، ردیس (صف پیام و کش)، S3 (فایل‌های ضمیمه).</td></tr>
+  </table>
+
+  <h3>۲.۱ چرا فرانت و بک جدا هستند؟ (سؤال رایج)</h3>
+  <p>می‌شد همه چیز را در یک برنامه‌ی پایتونی نوشت که خودش صفحه‌های HTML را بسازد. ولی این پروژه یک انتخاب دیگر کرده:</p>
+  <ul>
+    <li>فرانت یک برنامه‌ی جداگانه است که فقط با API حرف می‌زند؛</li>
+    <li>بک اصلاً HTML صفحه‌ی برنامه را نمی‌شناسد؛ فقط جواب‌های JSON می‌دهد (به‌علاوه‌ی صفحه‌ی مدیریت و مستندات API).</li>
+  </ul>
+  <p>سودش: هر تکه را می‌شود جدا ساخت، جدا تست کرد و مستقل عوض کرد؛ API هم مستند می‌شود و برنامه‌های دیگر هم می‌توانند از آن استفاده کنند. هزینه‌اش: دو برنامه، دو محیط و — مهم‌تر برای ما — <b>دو دستور برای بالا آوردن</b>. برای همین فصل ۵ و ۶ را نوشته‌ایم.</p>
+
+  <h3>۲.۲ چرا در حالت عادی دو سرور بالا می‌آید، در حالت داکر فقط یک آدرس؟</h3>
+  <p>چون در حالت عادی، Vite (سرور توسعه‌ی فرانت) صفحه‌ها را به مرورگر می‌دهد و درخواست‌های <span class="mono">/api</span> را به جنگو پاس می‌دهد. در حالت داکر، یک Nginx این نقش را بهتر انجام می‌دهد: هم فایل‌های ساخته‌شده‌ی فرانت را سرو می‌کند، هم API را. نتیجه یکی است: <b>مرورگر همه چیز را از یک آدرس می‌بیند</b> — و این باعث می‌شود کوکی ورود بدون دردسر کار کند.</p>
+
+  <div class="flow">Browser &nbsp;→&nbsp; :5173 (Vite, dev) &nbsp;→&nbsp; :8000 (Django API) &nbsp;&nbsp;|&nbsp;&nbsp; Browser &nbsp;→&nbsp; :8080 (Nginx) &nbsp;→&nbsp; backend:8000</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="page-break" id="s3">
+  <h2>۳. همه‌ی کتابخانه‌ها، یکی‌یکی و به زبان ساده</h2>
+  <p>«کتابخانه» یعنی یک بسته‌ی آماده که یک کار سخت را برای ما انجام می‌دهد؛ مثل وسیله‌ای که از فروشگاه می‌خریم تا لازم نباشد خودمان بسازیم. در این پروژه دو دسته داریم: آن‌هایی که پایتون نصب می‌کند و آن‌هایی که Node.js نصب می‌کند.</p>
+
+  <h3>۳.۱ پایتون (سمت بک‌اند)</h3>
+
+  <h4><span class="tag">زبان</span> Python 3.14</h4>
+  <p><b>به زبان ساده:</b> زبانی که برنامه‌ی بک‌اند با آن نوشته شده. <b>نقش در پروژه:</b> همه‌ی کد پوشه‌ی <span class="mono">backend/</span> پایتون است. نسخه ۳.۱۲ به بالا کار می‌کند.</p>
+
+  <h4><span class="tag">هسته</span> Django 5.2 LTS</h4>
+  <p><b>به زبان ساده:</b> یک چهارچوب کامل برای ساختن برنامه‌ی وب. وظیفه‌های تکراری (کار با دیتابیس، ورود و خروج، پنل مدیریت، فایل‌ها) را از پیش دارد. <b>نقش در پروژه:</b> ستون بک‌اند است: مدل‌های داده (کاربر، پروژه، بلیت)، قواعد دسترسی، پنل <span class="mono">/admin/</span> و اجرای دستورهایی مثل <span class="mono">migrate</span> با آن انجام می‌شود. دلیل انتخاب LTS (نسخه‌ی با پشتیبانی طولانی) در ADR-002 ثبت شده است.</p>
+
+  <h4><span class="tag">هسته</span> Django REST Framework (DRF) 3.18</h4>
+  <p><b>به زبان ساده:</b> روی جنگو سوار می‌شود و از مدل‌ها «API» می‌سازد؛ یعنی درهايی که فرانت از آن‌ها داده می‌فرستد و می‌گیرد. <b>نقش در پروژه:</b> همه‌ی مسیرهای <span class="mono">/api/v1/…</span> با آن ساخته شده‌اند: گرفتن لیست بلیت‌ها، ساختن بلیت، تغییر وضعیت، کامنت و…</p>
+
+  <h4><span class="tag">فیلتر</span> django-filter 26.2</h4>
+  <p><b>به زبان ساده:</b> به کاربر اجازه می‌دهد لیست را «صاف کند» — مثلاً «فقط بلیت‌های وضعیت IN_PROGRESS». <b>نقش در پروژه:</b> فیلترهای صفحه‌ی بلیت‌ها (وضعیت، اولویت، مسئول، جست‌وجو) بدون نوشتن دستیِ کوئری.</p>
+
+  <h4><span class="tag">مستندات</span> drf-spectacular 0.30</h4>
+  <p><b>به زبان ساده:</b> خودش از روی کد، «دفترچه‌ی راهنمای API» می‌سازد. <b>نقش در پروژه:</b> آدرس <span class="mono">/api/docs/</span> (Swagger) و <span class="mono">/api/redoc/</span> از آن می‌آید. فایل <span class="mono">docs/api/openapi.yaml</span> هم با آن تولید شده. سود عملی: می‌توانی بدون باز کردن کد ببینی هر درخواست چه شکلی است.</p>
+
+  <h4><span class="tag">امنیت مرورگر</span> django-cors-headers 4.9</h4>
+  <p><b>به زبان ساده:</b> مرورگرها دوست ندارند سایتی با سایت دیگر حرف بزند؛ این کتابخانه به آن‌ها می‌گوید «فقط این آدرس‌های مشخص مجازند». <b>نقش در پروژه:</b> در حالت توسعه که فرانت روی 5173 و بک روی 8000 است لازم می‌شود؛ لیست مجاز از <span class="mono">CORS_ALLOWED_ORIGINS</span> خوانده می‌شود. (در داکر همه چیز یک آدرس است و CORS اصلاً لازم نیست.)</p>
+
+  <h4><span class="tag">تنظیمات</span> django-environ 0.14</h4>
+  <p><b>به زبان ساده:</b> رمزها و تنظیم‌ها را از فایل <span class="mono">.env</span> و متغیرهای محیطی می‌خواند، نه از داخل کد. <b>نقش در پروژه:</b> همه‌ی <span class="mono">DB_ENGINE</span>، <span class="mono">DJANGO_SECRET_KEY</span>، رمز دیتابیس و… از این راه می‌آیند. نتیجه: کد را برای هر محیط دستی عوض نمی‌کنی و رمزها وارد گیت نمی‌شوند.</p>
+
+  <h4><span class="tag">دیتابیس</span> psycopg[binary] 3.3</h4>
+  <p><b>به زبان ساده:</b> مترجم بین پایتون و پستگرس. <b>نقش در پروژه:</b> وقتی <span class="mono">DB_ENGINE=postgres</span> است، همه‌ی کوئری‌ها از این مسیر به پستگرس می‌روند. نسخه‌ی <span class="mono">binary</span> یعنی خودش کتابخانه‌ی لازم را همراه دارد و لازم نیست چیزی روی سیستم نصب کنی.</p>
+
+  <h4><span class="tag">کار پس‌زمینه</span> Celery 5.7</h4>
+  <p><b>به زبان ساده:</b> «کارگر پس‌زمینه». کارهایی که لازم نیست کاربر منتظرشان بماند را برمی‌دارد و بعداً انجام می‌دهد. <b>نقش در پروژه:</b> ارسال اعلان‌ها. وقتی وضعیت بلیتی عوض می‌شود، پیام اعلان داخل صف گذاشته می‌شود و کارگر (worker) آن را می‌فرستد. سود: کاربر منتظر نمی‌ماند و اگر کارگر خواب باشد، پیام گم نمی‌شود.</p>
+
+  <h4><span class="tag">صف و کش</span> redis 8.1</h4>
+  <p><b>به زبان ساده:</b> یک قفسه‌ی فوق‌سریع برای «صف انتظار» و «داده‌های زودگذر». <b>نقش در پروژه:</b> صف Celery و کش. بدون ردیس، در حالت توسعه، Celery می‌تواند کارها را همان‌جا و فوری انجام دهد (<span class="mono">CELERY_TASK_ALWAYS_EAGER=True</span>)؛ در داکر ردیس واقعی هست و مدل واقعی اجرا می‌شود.</p>
+
+  <h4><span class="tag">ابزار</span> packaging 26.3</h4>
+  <p><b>به زبان ساده:</b> ابزار کوچکی برای مقایسه‌ی شماره‌نسخه‌ها. <b>نقش در پروژه:</b> هیچ‌جای کد ما از آن استفاده نمی‌کند؛ ولی بخشی از Celery که با ردیس حرف می‌زند، به آن نیاز دارد و آن را اعلام نکرده بود. نتیجه‌اش این بود که worker در داکر بالا نمی‌آمد و برای همین صریحاً پین شد (این یک باگ واقعی بود که با اجرای استک پیدا شد).</p>
+
+  <h4><span class="tag">فایل</span> django-storages 1.14 + boto3 1.44</h4>
+  <p><b>به زبان ساده:</b> ماجول ذخیره‌سازی فایل جنگو که می‌تواند به‌جای دیسک، از «انبار ابری» استفاده کند؛ boto3 زبان پایتون با آن انبارها (S3) است. <b>نقش در پروژه:</b> فایل‌های ضمیمه‌ی بلیت‌ها. فایل‌ها خصوصی‌اند؛ کسی نمی‌تواند با یک لینک مستقیم بازشان کند و دانلود از یک مسیرِ اجازه‌دار انجام می‌شود.</p>
+
+  <h4><span class="tag">زمان</span> tzdata 2026.6</h4>
+  <p><b>به زبان ساده:</b> اطلس منطقه‌های زمانی دنیا. <b>نقش در پروژه:</b> ویندوز خودش این اطلاعات را در دسترس پایتون نمی‌گذارد؛ این بسته می‌گذارد. همه‌ی زمان‌ها در دیتابیس UTC ذخیره می‌شوند و در مرورگر به وقت محلی کاربر نشان داده می‌شوند.</p>
+
+  <h4><span class="tag">سرور</span> gunicorn 27.0 (فقط production)</h4>
+  <p><b>به زبان ساده:</b> سروری که برنامه را «واقعی» اجرا می‌کند، نه فقط برای تست. <b>نقش در پروژه:</b> داخل کانتینر بک‌اند اجرا می‌شود و Nginx جلویش می‌نشیند. روی ویندوز نصب می‌شود ولی اجرا نمی‌شود (مخصوص لینوکس است) — به همین دلیل در فایل requirements جدا و production-only است.</p>
+
+  <h4><span class="tag">تست و کیفیت</span> pytest 9.2 · pytest-django 4.14 · pytest-cov 7.1 · factory-boy 3.3 · ruff 0.17</h4>
+  <p><b>به زبان ساده:</b> تست یعنی «دکمه‌ای که خودش چک می‌کند همه چیز کار می‌کند» تا فردا با یک تغییر کوچک چیزی نشکند.</p>
+  <ul>
+    <li><b>pytest:</b> موتور اجرای تست‌ها (۲۴۵ تست در این پروژه).</li>
+    <li><b>pytest-django:</b> به pytest یاد می‌دهد با جنگو و دیتابیس تستی کار کند.</li>
+    <li><b>pytest-cov:</b> نشان می‌دهد چند درصد کد واقعاً تست شده است.</li>
+    <li><b>factory-boy:</b> «کارخانه‌ی داده‌ی قلابی» — با یک خط، کاربر و بلیت تستی می‌سازد تا هر تست تمیز و مستقل باشد.</li>
+    <li><b>ruff:</b> بازرس کد؛ هم غلط‌های احتمالی را می‌گیرد هم ترتیب importها را مرتب می‌کند. سریع است و همین یکی جای چند ابزار را گرفته.</li>
+  </ul>
+
+  <h3>۳.۲ جاوااسکریپت / TypeScript (سمت فرانت‌اند)</h3>
+
+  <h4><span class="tag">زبان</span> TypeScript 5.7</h4>
+  <p><b>به زبان ساده:</b> جاوااسکریپت، ولی با «برچسب نوع»: اگر جایی رشته بفرستی که عدد لازم است، قبل از اجرا می‌فهمی. <b>نقش در پروژه:</b> همه‌ی کد فرانت TypeScript است و دستور <span class="mono">pnpm build</span> قبل از ساخت، همین را چک می‌کند (<span class="mono">tsc --noEmit</span>).</p>
+
+  <h4><span class="tag">سازنده</span> Vite 6</h4>
+  <p><b>به زبان ساده:</b> کارخانه‌ی بسته‌بندی فرانت. موقع توسعه، سروری می‌دهد که تغییرها را فوری نشان می‌دهد (hot reload)؛ موقع انتشار، فایل‌های نهایی و بهینه را در پوشه‌ی <span class="mono">dist</span> می‌سازد. <b>نقش در پروژه:</b> <span class="mono">pnpm dev</span> = سرور توسعه روی 5173؛ <span class="mono">pnpm build</span> = ساخت فایل‌های آماده برای Nginx. همین Vite است که <span class="mono">/api</span> را به 8000 پاس می‌دهد.</p>
+
+  <h4><span class="tag">رابط</span> React 19 + React DOM</h4>
+  <p><b>به زبان ساده:</b> کتابخانه‌ای برای ساختن صفحه از «قطعه‌های کوچک» (کامپوننت). هر قطعه یک تکه از صفحه است و با تغییر داده، خودش به‌روز می‌شود. <b>نقش در پروژه:</b> تمام رابط کاربری: لیست بلیت‌ها، صفحه‌ی جزئیات، فرم‌ها، داشبورد.</p>
+
+  <h4><span class="tag">مسیرها</span> react-router-dom 7</h4>
+  <p><b>به زبان ساده:</b> آدرس‌ها را مدیریت می‌کند: /tickets، /projects/…، بدون آنکه صفحه از نو بارگذاری شود. <b>نقش در پروژه:</b> جابه‌جایی بین صفحه‌ها و محافظت از مسیرهای خصوصی (اگر وارد نشده باشی، به صفحه‌ی ورود می‌روی).</p>
+
+  <h4><span class="tag">داده</span> TanStack Query 5</h4>
+  <p><b>به زبان ساده:</b> «انبارکاه داده‌های سرور» در مرورگر: یادش می‌ماند چه داده‌ای را قبلاً گرفته، دوباره بی‌دلیل درخواست نمی‌فرستد و بعد از تغییر، خودش تازه‌اش می‌کند. <b>نقش در پروژه:</b> همه‌ی خواندن و نوشتن از API. سود: صفحه سریع‌تر است و کد کمتری برای حالت «در حال بارگذاری/خطا» می‌نویسیم.</p>
+
+  <h4><span class="tag">فرم</span> react-hook-form 7 + zod 3 + @hookform/resolvers</h4>
+  <p><b>به زبان ساده:</b> این سه با هم کار می‌کنند: فرم را مدیریت می‌کنند و قاعده‌ها را چک می‌کنند («عنوان نمی‌تواند خالی باشد»). <b>نقش در پروژه:</b> فرم‌های ساخت بلیت، پروژه، کامنت و ورود. zod همان قاعده‌هایی را می‌داند که بک‌اند می‌داند؛ ولی تصمیم نهایی همیشه با بک است — فرانت فقط زودتر به کاربر می‌گوید.</p>
+
+  <h4><span class="tag">ابزار</span> pnpm 12 + Node.js 20/24</h4>
+  <p><b>به زبان ساده:</b> Node همان محیط اجرای جاوااسکریپت بیرون از مرورگر است؛ pnpm ابزاری که بسته‌های فرانت را نصب می‌کند (مثل pip ولی برای جاوااسکریپت) و در دیسک صرفه‌جویی می‌کند. <b>نقش در پروژه:</b> <span class="mono">pnpm install</span> و <span class="mono">pnpm dev</span>. دلایل انتخاب نسخه‌ها در ADR-014 آمده است.</p>
+
+  <h3>۳.۳ زیرساخت (ابزارهایی که پروژه را اجرا می‌کنند)</h3>
+
+  <h4>Docker و Docker Compose</h4>
+  <p><b>به زبان ساده:</b> داکر یعنی «جعبه‌ی آماده» برای هر برنامه، همراه با همه‌ی وسایلی که لازم دارد. Compose یعنی «دفترچه‌ی هماهنگی» که چند جعبه را با هم بالا می‌آورد. <b>نقش در پروژه:</b> هفت سرویس (بخش ۶) با یک فرمان، بدون اینکه پستگرس یا ردیس را روی سیستم خودت نصب کنی.</p>
+
+  <h4>Nginx</h4>
+  <p><b>به زبان ساده:</b> دربانِ ساختمان. اول به همه‌ی درخواست‌ها جواب می‌دهد: اگر فایل صفحه باشد، خودش می‌دهد؛ اگر مربوط به API باشد، به بک پاس می‌دهد. <b>نقش در پروژه:</b> در داکر، تنها دریچه‌ی ورودی است (پورت 8080) و همین «یک آدرس بودن» را می‌سازد.</p>
+
+  <h4>PostgreSQL 17</h4>
+  <p><b>به زبان ساده:</b> دیتابیس اصلی؛ دفتر حساب واقعی. <b>نقش در پروژه:</b> همه‌ی کاربران، پروژه‌ها، بلیت‌ها، تاریخچه و اعلان‌ها اینجا ذخیره می‌شوند. SQLite فقط جایگزین محلی است، نه معادل واقعی‌اش.</p>
+
+  <h4>Redis 7</h4>
+  <p><b>به زبان ساده:</b> قفسه‌ی فوق‌سریع برای صف و کش. <b>نقش در پروژه:</b> صف Celery تا worker اعلان‌ها را از آن بردارد.</p>
+
+  <h4>S3 (minio / s3mock)</h4>
+  <p><b>به زبان ساده:</b> انبار ابری فایل. <b>نقش در پروژه:</b> فایل‌های ضمیمه‌ی بلیت‌ها. در استک داکر یک سرویس سبک نقش S3 را بازی می‌کند تا لازم نباشد حساب ابری واقعی داشته باشی.</p>
+
+  <div class="callout">
+    <span class="title">اگر بخواهی همین الان چک کنی</span>
+    فهرست دقیق نسخه‌ها در <span class="mono">backend/requirements/base.txt</span> (اجرایی)، <span class="mono">requirements/development.txt</span> (تست و لینت) و <span class="mono">frontend/package.json</span> (فرانت) است. هر نسخه‌ای که اینجا دیدی، همان است که پروژه با آن تست شده.
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="page-break" id="s4">
+  <h2>۴. قبل از شروع: چه چیزهایی باید نصب باشد</h2>
+
+  <p>دو راه داری: «حالت عادی» که همه چیز را خودت روی سیستم نصب می‌کنی، و «حالت داکر» که فقط داکر لازم دارد. جدول زیر می‌گوید هر مسیر چه می‌خواهد.</p>
+
+  <table>
+    <tr><th style="width:22%">ابزار</th><th style="width:20%">نسخه‌ی خوب</th><th style="width:14%">حالت عادی</th><th style="width:14%">حالت داکر</th><th>برای چه؟</th></tr>
+    <tr><td>Git</td><td>۲.۴۰+</td><td>لازم</td><td>لازم</td><td>کلون کردن پروژه و گرفتن تغییرها</td></tr>
+    <tr><td>Python</td><td>۳.۱۲+ (تست‌شده روی ۳.۱۴)</td><td>لازم</td><td>—</td><td>اجرای بک‌اند</td></tr>
+    <tr><td>Node.js</td><td>۲۰+ (تست‌شده روی ۲۴)</td><td>لازم</td><td>—</td><td>اجرای فرانت</td></tr>
+    <tr><td>pnpm</td><td>۱۲</td><td>لازم</td><td>—</td><td>نصب بسته‌های فرانت</td></tr>
+    <tr><td>Docker + Compose</td><td>Docker Desktop / Engine ۲۹</td><td>—</td><td>لازم</td><td>بالا آوردن هفت سرویس</td></tr>
+    <tr><td>PostgreSQL</td><td>۱۷</td><td>اختیاری</td><td>داخل داکر</td><td>دیتابیس اصلی؛ محلی می‌توانی SQLite بسازی</td></tr>
+    <tr><td>Redis</td><td>۷</td><td>اختیاری</td><td>داخل داکر</td><td>صف اعلان‌ها</td></tr>
+  </table>
+
+  <h3>۴.۱ نصب روی ویندوز</h3>
+  <ol>
+    <li><b>Git:</b> از <span class="mono">git-scm.com</span> نصب کن. بعد در ترمینال: <span class="mono">git --version</span></li>
+    <li><b>Python:</b> از <span class="mono">python.org</span>، موقع نصب تیک «Add python.exe to PATH» را بزن. بعد: <span class="mono">python --version</span></li>
+    <li><b>Node.js:</b> نسخه‌ی LTS را از <span class="mono">nodejs.org</span> نصب کن. بعد: <span class="mono">node --version</span></li>
+    <li><b>pnpm:</b> در PowerShell بنویس <span class="mono">corepack enable</span> و بعد <span class="mono">pnpm --version</span>. اگر corepack نبود: <span class="mono">npm install -g pnpm@12.15.0</span></li>
+    <li><b>داکر (اگر می‌خواهی):</b> Docker Desktop را نصب کن و بازش کن تا آیکونش سبز شود. بعد: <span class="mono">docker version</span> باید هم Client و هم Server را نشان بدهد.</li>
+  </ol>
+
+  <h3>۴.۲ نصب روی لینوکس (اوبونتو نمونه)</h3>
+  <pre><span class="c"># Git و ابزارهای پایه</span>
+sudo apt update && sudo apt install -y git python3 python3-venv python3-pip curl
+
+<span class="c"># Node.js 24 و pnpm</span>
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+sudo apt install -y nodejs
+sudo corepack enable &amp;&amp; pnpm --version
+
+<span class="c"># داکر (اگر می‌خواهی؛ روش رسمی خودشان را ترجیح بده)</span>
+sudo apt install -y docker.io docker-compose-v2
+sudo usermod -aG docker "$USER"   <span class="c"># یک‌بار خارج و وارد شو تا اثر کند</span></pre>
+
+  <div class="callout warn">
+    <span class="title">نکته‌ی مهم ویندوز</span>
+    در ویندوز، دستورهای پایتون معمولاً <span class="mono">python</span> هستند و مسیر محیط مجازی <span class="mono">.venv\Scripts\python.exe</span>؛ در لینوکس <span class="mono">python3</span> و <span class="mono">.venv/bin/python</span>. در این دفترچه هر جا دستور ویندوز دیدی، معادل لینوکسی‌اش را هم نوشته‌ایم.
+  </div>
+</section>
+<!-- ============ 5 ============ -->
+<section class="page-break" id="s5">
+  <h2>۵. راه‌اندازی حالت عادی (بدون داکر) — قدم به قدم</h2>
+
+  <p>در این حالت همه چیز را روی سیستم خودت اجرا می‌کنیم: پایتون بک‌اند را، Node فرانت را. نه داکر لازم است، نه پستگرس. نزدیک به ده دقیقه وقت می‌برد (بیشترش برای دانلود بسته‌ها).</p>
+
+  <div class="callout warn">
+    <span class="title">قانون طلایی این فصل</span>
+    دستورهای بخش بک‌اند باید <b>داخل پوشه‌ی <span class="mono">backend</span></b> زده شوند. اگر آن‌ها را در ریشه‌ی پروژه بزنی، پیام‌هایی مثل <span class="mono">Could not open requirements file</span> یا <span class="mono">can't open file 'manage.py'</span> می‌گیری. این پیام‌ها یعنی «یک پوشه بالاتر ایستاده‌ای»، نه اینکه پروژه خراب است.
+  </div>
+
+  <h3>قدم ۰ — کلون کردن پروژه</h3>
+  <pre>git clone https://github.com/ParsaPRF/engineering-issue-tracker.git
+cd engineering-issue-tracker</pre>
+  <p>حالا دو پوشه‌ی مهم را می‌بینی: <span class="mono">backend</span> (پایتون) و <span class="mono">frontend</span> (React).</p>
+
+  <h3>قدم ۱ — ساختن محیط مجازی پایتون</h3>
+  <p><b>محیط مجازی چیست؟</b> یک جعبه‌ی خالی برای بسته‌های پایتون، تا بسته‌های این پروژه با بقیه‌ی برنامه‌های سیستم قاطی نشوند.</p>
+
+  <h4>ویندوز (PowerShell)</h4>
+  <pre>cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1</pre>
+  <p class="small">اگر PowerShell اجازه نداد، یک‌بار این را بزن و دوباره تلاش کن: <span class="mono">Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</span>. اگر از <span class="mono">cmd</span> استفاده می‌کنی: <span class="mono">.venv\Scripts\activate.bat</span></p>
+
+  <h4>لینوکس / مک</h4>
+  <pre>cd backend
+python3 -m venv .venv
+source .venv/bin/activate</pre>
+  <p>وقتی فعال شد، اول خط ترمینال <span class="mono">(.venv)</span> نشان داده می‌شود. این نشانه‌ی خوبی است، ولی <b>نمی‌گوید در کدام پوشه هستی</b> — همیشه مسیر را با <span class="mono">pwd</span> (لینوکس) یا <span class="mono">Get-Location</span> (ویندوز) چک کن.</p>
+
+  <h3>قدم ۲ — نصب کتابخانه‌های بک‌اند</h3>
+  <pre>pip install -r requirements/development.txt</pre>
+  <p>این فایل خودش <span class="mono">base.txt</span> را هم می‌خواند؛ یعنی هم چیزهای اجرایی نصب می‌شوند (جنگو، پستگرس، سلری، …) هم ابزار تست و لینت. اگر همه چیز درست باشد، در آخر خطی مثل <span class="mono">Successfully installed …</span> می‌بینی.</p>
+
+  <h3>قدم ۳ — ساختن فایل تنظیمات (<span class="mono">.env</span>)</h3>
+  <p><b>فایل .env چیست؟</b> دفترچه‌ی رمزها و تنظیم‌های محلی. در گیت نیست (چون رمز دارد) و برای همین باید از روی نمونه بسازیش.</p>
+  <pre><span class="c"># ویندوز</span>
+Copy-Item ..\.env.example .env
+<span class="c"># لینوکس</span>
+cp ../.env.example ../.env    <span class="c">یا از داخل backend: cp ../.env.example .env</span></pre>
+  <p><b>مهم‌ترین خط همین فایل، <span class="mono">DB_ENGINE</span> است:</b></p>
+  <table>
+    <tr><th style="width:24%">مقدار</th><th>یعنی چه</th><th style="width:28%">چه وقت انتخابش کن</th></tr>
+    <tr><td class="mono">sqlite</td><td>دیتابیس فایلی داخل پروژه؛ صفر نصب، صفر سرویس.</td><td>می‌خواهی سریع شروع کنی</td></tr>
+    <tr><td class="mono">postgres</td><td>دیتابیس واقعی؛ باید سرور پستگرس در دسترس باشد.</td><td>می‌خواهی رفتار واقعی production را ببینی</td></tr>
+  </table>
+  <p>اگر <span class="mono">DB_ENGINE</span> را خالی بگذاری، حالت توسعه خودش SQLite را انتخاب می‌کند: یعنی «کلون کن و اجرا کن» بدون هیچ سرویس جانبی کار می‌کند.</p>
+
+  <h3>قدم ۴ — ساختن جدول‌های دیتابیس (migrate)</h3>
+  <p><b>migration چیست؟</b> دستور ساختن/تغییر جدول‌ها از روی تعریف مدل‌ها. مثل «ساختن قفسه‌ها طبق نقشه».</p>
+  <pre>python manage.py migrate
+python manage.py seed_demo     <span class="c"># اختیاری: کاربران و داده‌ی نمونه</span></pre>
+  <p>خروجی migrate چند خط <span class="mono">Applying … OK</span> است. اگر با خطای اتصال به پستگرس روبه‌رو شدی، یعنی در <span class="mono">.env</span> نوشته‌ای postgres ولی سروری بالا نیست — یا آن را بالا بیاور یا موقتاً در <span class="mono">.env</span> مقدار را <span class="mono">sqlite</span> کن.</p>
+
+  <h3>قدم ۵ — روشن کردن بک‌اند</h3>
+  <pre>python manage.py runserver</pre>
+  <p>حالا این آدرس‌ها کار می‌کنند:</p>
+  <table>
+    <tr><th style="width:38%">آدرس</th><th>چه چیزی است</th></tr>
+    <tr><td class="mono">http://127.0.0.1:8000/health/</td><td>سلامتی سیستم (جواب JSON)</td></tr>
+    <tr><td class="mono">http://127.0.0.1:8000/api/docs/</td><td>مستندات تعاملی API (Swagger)</td></tr>
+    <tr><td class="mono">http://127.0.0.1:8000/admin/</td><td>پنل مدیریت جنگو</td></tr>
+  </table>
+  <div class="callout">
+    <span class="title">چرا <span class="mono">http://127.0.0.1:8000/</span> صفحه‌ی برنامه را نشان نمی‌دهد؟</span>
+    چون بک‌اند فقط API است؛ صفحه‌ی برنامه را فرانت می‌دهد. این جدایی عمدی است (فصل ۲).
+  </div>
+
+  <h3>قدم ۶ — روشن کردن فرانت‌اند (ترمینال دوم)</h3>
+  <pre>cd frontend
+pnpm install
+pnpm dev</pre>
+  <p>Vite یک آدرس چاپ می‌کند: <span class="mono">http://localhost:5173</span>. همین را در مرورگر باز کن. حالا فرانت روی 5173 است و هر درخواست <span class="mono">/api</span> را به بک روی 8000 پاس می‌دهد؛ مرورگر فکر می‌کند همه چیز یک آدرس است.</p>
+
+  <h3>قدم ۷ — وارد شدن و اولین تمرین</h3>
+  <p>اگر <span class="mono">seed_demo</span> را زده باشی، این حساب آماده است:</p>
+  <table>
+    <tr><th style="width:36%">ایمیل</th><th style="width:26%">رمز</th><th>نقش</th></tr>
+    <tr><td class="mono">manager@example.com</td><td class="mono">Demo!Passw0rd</td><td>مدیر پروژه</td></tr>
+    <tr><td class="mono">engineer@example.com</td><td class="mono">Demo!Passw0rd</td><td>مهندس</td></tr>
+    <tr><td class="mono">reporter@example.com</td><td class="mono">Demo!Passw0rd</td><td>گزارش‌دهنده</td></tr>
+    <tr><td class="mono">admin@example.com</td><td class="mono">Demo!Passw0rd</td><td>مدیر سیستم (برای دیدن ردگیری/audit)</td></tr>
+  </table>
+  <p>با حساب مدیر پروژه وارد شو، یک بلیت بساز، وضعیتش را جلو ببر و ببین تاریخچه ثبت می‌شود. تمرین کامل در فصل ۷ آمده است.</p>
+
+  <h3>میان‌بر: هر دو با یک دستور (ویندوز)</h3>
+  <p>اگر حوصله‌ی دو ترمینال را نداری، در ریشه‌ی پروژه:</p>
+  <pre>pwsh -File scripts\dev.ps1</pre>
+  <p>این اسکریپت اول چک می‌کند محیط مجازی و <span class="mono">node_modules</span> و پورت‌ها آماده‌اند، بعد migrate می‌زند، سپس هر دو سرور را بالا می‌آورد، صبر می‌کند تا جواب بدهند و آدرس‌ها را چاپ می‌کند. با <span class="mono">Ctrl+C</span> هر دو بسته می‌شوند. (فقط ویندوز؛ روی لینوکس همان دو دستور بالا را بزن.)</p>
+
+  <h3>۵.۱ اگر خواستی محلی روی پستگرس واقعی کار کنی</h3>
+  <pre><span class="c"># ۱) یک دیتابیس و کاربر بساز (یک‌بار)</span>
+psql -U postgres -c "CREATE ROLE eng_tracker LOGIN PASSWORD 'eng_tracker' CREATEDB;"
+psql -U postgres -c "CREATE DATABASE eng_tracker OWNER eng_tracker;"
+
+<span class="c"># ۲) در فایل .env</span>
+DB_ENGINE=postgres
+POSTGRES_DB=eng_tracker
+POSTGRES_USER=eng_tracker
+POSTGRES_PASSWORD=eng_tracker
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+
+<span class="c"># ۳) دوباره از backend</span>
+python manage.py migrate</pre>
+  <p><span class="mono">CREATEDB</span> لازم است چون تست‌ها یک دیتابیس تستی جدا می‌سازند. اگر نباشد، با <span class="mono">permission denied to create database</span> روبه‌رو می‌شوی.</p>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="page-break" id="s6">
+  <h2>۶. راه‌اندازی با داکر — چرا و چگونه</h2>
+
+  <h3>۶.۱ چرا داکر؟</h3>
+  <p>اگر فقط «فرانت + بک» می‌خواستی، فصل ۵ کافی است. داکر برای وقتی است که می‌خواهی <b>همه‌ی</b> سیستم، همان‌طور که در سرور اجرا می‌شود، بالا بیاید:</p>
+  <table>
+    <tr><th style="width:34%">دلیل</th><th>به زبان ساده</th></tr>
+    <tr><td>سرویس‌های جانبی</td><td>پستگرس، ردیس و انبار فایل باید باشند. با داکر خودشان می‌آیند؛ بدون داکر باید تک‌تک نصب شوند.</td></tr>
+    <tr><td>نسخه‌های دقیق</td><td>پایتون ۳.۱۴ و Node ۲۴ داخل جعبه‌ها پین شده‌اند، پس «روی سیستم من کار می‌کرد» دیگر پیش نمی‌آید.</td></tr>
+    <tr><td>شبیه production</td><td>worker و beat واقعی، صف واقعی، فایل واقعی. چیزهایی که در حالت SQLite/eager اصلاً اجرا نمی‌شوند.</td></tr>
+    <tr><td>یک آدرس</td><td>Nginx هم صفحه‌ها را می‌دهد هم API را؛ همان چیزی که در سرور واقعی است.</td></tr>
+    <tr><td>ریست آسان</td><td>یکی دو دستور و همه چیز صفر می‌شود؛ هیچ باقی‌مانده‌ای روی سیستم نمی‌ماند.</td></tr>
+  </table>
+
+  <h3>۶.۲ هفت سرویس، در یک نگاه</h3>
+  <table>
+    <tr><th style="width:20%">سرویس</th><th>کارش</th><th style="width:22%">از بیرون دیده می‌شود؟</th></tr>
+    <tr><td class="mono">web</td><td>Nginx: صفحه‌های ساخته‌شده‌ی فرانت + پاس دادن <span class="mono">/api</span> به بک</td><td>بله — <span class="mono">:8080</span></td></tr>
+    <tr><td class="mono">backend</td><td>جنگو + gunicorn (API)</td><td>فقط داخل شبکه</td></tr>
+    <tr><td class="mono">db</td><td>پستگرس ۱۷</td><td>فقط داخل</td></tr>
+    <tr><td class="mono">redis</td><td>صف و کش</td><td>فقط داخل</td></tr>
+    <tr><td class="mono">objectstorage</td><td>انبار فایل سازگار با S3</td><td>بله — <span class="mono">:9090</span></td></tr>
+    <tr><td class="mono">worker</td><td>کارگر Celery: فرستادن اعلان‌ها</td><td>خیر</td></tr>
+    <tr><td class="mono">beat</td><td>زنگ‌زن زمان‌بندی‌شده (کارهای دوره‌ای)</td><td>خیر</td></tr>
+  </table>
+
+  <h3>۶.۳ قدم‌ها</h3>
+  <p><b>قدم ۰:</b> داکر نصب و روشن باشد (<span class="mono">docker version</span> باید Server را هم نشان بدهد).</p>
+  <p><b>قدم ۱:</b> فایل تنظیمات را بساز (در ریشه‌ی پروژه):</p>
+  <pre>cp .env.example .env      <span class="c"># ویندوز: Copy-Item .env.example .env</span></pre>
+  <p><b>قدم ۲:</b> ساخت و روشن کردن استک. اولین بار چند دقیقه طول می‌کشد:</p>
+  <pre>docker compose up --build -d</pre>
+  <p><b>قدم ۳:</b> چک کن همه‌ی سرویس‌ها سالم‌اند:</p>
+  <pre>docker compose ps</pre>
+  <p class="small">انتظار: <span class="mono">backend</span> و <span class="mono">web</span> و بقیه <span class="mono">healthy</span> یا <span class="mono">running</span> باشند. اگر یکی مدام <span class="mono">restarting</span> شد، لاگش را ببین (قدم ۶).</p>
+  <p><b>قدم ۴:</b> داخل کانتینر، migrate و داده‌ی نمونه:</p>
+  <pre>docker compose exec backend python manage.py migrate
+docker compose exec backend python manage.py seed_demo
+docker compose exec backend python manage.py createsuperuser   <span class="c"># اختیاری</span></pre>
+  <p><b>قدم ۵:</b> مرورگر را باز کن:</p>
+  <table>
+    <tr><th style="width:40%">آدرس</th><th>چه چیزی است</th></tr>
+    <tr><td class="mono">http://localhost:8080</td><td>خود برنامه (فرانت + API از یک آدرس)</td></tr>
+    <tr><td class="mono">http://localhost:8080/api/docs/</td><td>مستندات API</td></tr>
+    <tr><td class="mono">http://localhost:8080/health/</td><td>سلامتی سیستم</td></tr>
+    <tr><td class="mono">http://localhost:9090</td><td>انبار فایل (S3)</td></tr>
+  </table>
+
+  <h3>۶.۴ کارهای روزمره با استک</h3>
+  <table>
+    <tr><th style="width:52%">دستور</th><th>کار</th></tr>
+    <tr><td class="mono">docker compose logs -f worker</td><td>دیدن زنده‌ی لاگ کارگر (اعلان‌ها)</td></tr>
+    <tr><td class="mono">docker compose stop</td><td>توقف موقت (داده‌ها می‌مانند)</td></tr>
+    <tr><td class="mono">docker compose up -d</td><td>روشن کردن دوباره</td></tr>
+    <tr><td class="mono">docker compose down</td><td>خاموش کردن و برداشتن کانتینرها (داده می‌ماند)</td></tr>
+    <tr><td class="mono">docker compose down -v</td><td>پاک کردن <b>همه چیز</b>، شامل داده‌ها</td></tr>
+  </table>
+  <div class="callout warn">
+    <span class="title">یک محدودیت واقعی</span>
+    انبار فایل این استک داده‌ها را در حافظه نگه می‌دارد؛ یعنی اگر <span class="mono">down</span> کنی، فایل‌های ضمیمه می‌روند. برای نگه‌داشتنشان باید سرویس را به MinIO یا S3 واقعی عوض کنی (فقط چند خط تنظیم).
+  </div>
+
+  <h3>۶.۵ کدام حالت را انتخاب کنم؟</h3>
+  <table>
+    <tr><th style="width:34%">موقعیت</th><th>پیشنهاد</th></tr>
+    <tr><td>می‌خواهی کد فرانت را سریع عوض کنی و فوری ببینی</td><td>حالت عادی + <span class="mono">pnpm dev</span></td></tr>
+    <tr><td>می‌خواهی کل سیستم با پستگرس، صف و فایل واقعی کار کند</td><td>داکر</td></tr>
+    <tr><td>داری برای جلسه‌ی ارائه آماده می‌شوی</td><td>داکر (یک آدرس، همه چیز سالم) — یا اسکریپت <span class="mono">scripts\demo_up.ps1</span></td></tr>
+    <tr><td>سرور ضعیف است یا داکر نصب نمی‌شود</td><td>حالت عادی با SQLite</td></tr>
+  </table>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="page-break" id="s7">
+  <h2>۷. اولین کارهای واقعی در برنامه (سناریوی نمایشی)</h2>
+  <p>این فصل همان کاری است که در یک دمو انجام می‌دهیم. هر قدم می‌گوید «چه کار کن» و «چه چیزی باید ببینی».</p>
+
+  <table>
+    <tr><th style="width:8%">#</th><th style="width:30%">کار</th><th>چه اتفاقی می‌افتد</th></tr>
+    <tr><td>۱</td><td>ورود با <span class="mono">manager@example.com</span></td><td>داشبورد با آمار بلیت‌ها باز می‌شود. بالای صفحه نام و نقش تو دیده می‌شود.</td></tr>
+    <tr><td>۲</td><td>رفتن به لیست بلیت‌ها و ساختن یک بلیت جدید</td><td>فرم با عنوان، توضیح، اولویت، شدت و پروژه. بعد از ثبت، کلید بلیت خودکار ساخته می‌شود؛ مثلاً <span class="mono">ENG-7</span>.</td></tr>
+    <tr><td>۳</td><td>باز کردن همان بلیت</td><td>وضعیت <span class="mono">NEW</span> است. فیلد وضعیت قابل تایپ نیست — عمدی است؛ وضعیت فقط از راه «انتقال» عوض می‌شود.</td></tr>
+    <tr><td>۴</td><td>انتقال به <span class="mono">TRIAGED</span></td><td>بلیت پذیرفته می‌شود. در تب تاریخچه، یک سطر جدید با نام تو و زمان ثبت می‌شود.</td></tr>
+    <tr><td>۵</td><td>تخصیص به یک مهندس، سپس انتقال به <span class="mono">IN_PROGRESS</span></td><td>تا مسئول انتخاب نشود، سیستم اجازه نمی‌دهد؛ همان قانون «شرط لازم».</td></tr>
+    <tr><td>۶</td><td>کامنت گذاشتن و ضمیمه کردن یک فایل</td><td>کامنت با نام و زمان ثبت می‌شود. فایل خصوصی ذخیره می‌شود و بعد از دانلود، دقیقاً همان بایت‌ها برمی‌گردد.</td></tr>
+    <tr><td>۷</td><td>انتقال به <span class="mono">IN_REVIEW</span> و بعد <span class="mono">RESOLVED</span></td><td>تاریخ رفع ثبت می‌شود. اگر با حساب مهندس وارد شوی، دکمه‌ی «رفع شد» را نمی‌بینی — اجازه‌اش را ندارد.</td></tr>
+    <tr><td>۸</td><td>گزارش‌ها</td><td>تعداد بلیت‌ها به تفکیک وضعیت و اولویت برای همان پروژه.</td></tr>
+    <tr><td>۹</td><td>ردگیری تغییرات</td><td>هر حرکت با «چه کسی، چه وقت، از چه به چه» ثبت شده است و پاک کردنش هم ممکن نیست.</td></tr>
+  </table>
+
+  <div class="callout">
+    <span class="title">چرا این سناریو مهم است؟</span>
+    چون هر سه ویژگی اصلی سیستم را نشان می‌دهد: <b>مجوز دقیق</b> (هر کس فقط کار خودش)، <b>چرخه‌ی کنترل‌شده</b> (حرکت‌های غیرمجاز ممکن نیست) و <b>ردگیری</b> (هیچ کاری گم نمی‌شود).
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="page-break" id="s8">
+  <h2>۸. عیب‌یابی: خطاهای واقعی و درمانشان</h2>
+  <p>همه‌ی این خطاها در عمل دیده شده‌اند. ستون «معنی» را بخوان، معمولاً جواب همان‌جاست.</p>
+
+  <table>
+    <tr><th style="width:40%">خطا</th><th style="width:26%">معنی واقعی</th><th>درمان</th></tr>
+    <tr>
+      <td class="mono small">ERROR: Could not open requirements file: [Errno 2] … 'requirements/development.txt'</td>
+      <td>در ریشه‌ی پروژه ایستاده‌ای، نه در <span class="mono">backend</span>.</td>
+      <td><span class="mono">cd backend</span> و دوباره همان دستور.</td>
+    </tr>
+    <tr>
+      <td class="mono small">python: can't open file '…\engineering-issue-tracker\manage.py'</td>
+      <td>همان مشکل بالا؛ <span class="mono">manage.py</span> داخل <span class="mono">backend</span> است.</td>
+      <td><span class="mono">cd backend</span>، بعد <span class="mono">python manage.py …</span></td>
+    </tr>
+    <tr>
+      <td class="mono small">psycopg.OperationalError: connection refused</td>
+      <td><span class="mono">DB_ENGINE=postgres</span> است ولی هیچ پستگرسی گوش نمی‌دهد.</td>
+      <td>یا پستگرس را بالا بیاور، یا در <span class="mono">.env</span> مقدار را <span class="mono">sqlite</span> کن.</td>
+    </tr>
+    <tr>
+      <td class="mono small">permission denied to create database</td>
+      <td>کاربر پستگرس اجازه‌ی ساختن دیتابیس تستی را ندارد.</td>
+      <td><span class="mono">ALTER ROLE eng_tracker CREATEDB;</span> یا تست را با <span class="mono">DB_ENGINE=sqlite</span> اجرا کن.</td>
+    </tr>
+    <tr>
+      <td class="mono small">pnpm: command not found / not recognized</td>
+      <td>pnpm نصب نیست.</td>
+      <td><span class="mono">corepack enable</span> یا <span class="mono">npm install -g pnpm@12.15.0</span></td>
+    </tr>
+    <tr>
+      <td class="mono small">Port 8000 is already in use</td>
+      <td>یک سرور قبلی هنوز بسته نشده.</td>
+      <td>ترمینال قبلی را ببند، یا سرور را با پورت دیگر بالا بیاور: <span class="mono">python manage.py runserver 8001</span></td>
+    </tr>
+    <tr>
+      <td class="mono small">403 روی /api/v1/…</td>
+      <td>یا وارد نشده‌ای، یا توکن CSRF همراه درخواست نیست.</td>
+      <td>از داخل خود برنامه درخواست بده، یا اول <span class="mono">/api/v1/auth/csrf/</span> بگیر و هدر <span class="mono">X-CSRFToken</span> را بفرست.</td>
+    </tr>
+    <tr>
+      <td class="mono small">Uploads fail with NoSuchBucket</td>
+      <td>سرویس انبار فایل آماده نشده.</td>
+      <td><span class="mono">docker compose logs minio-init</span></td>
+    </tr>
+    <tr>
+      <td class="mono small">worker مدام restart می‌شود</td>
+      <td>معمولاً یک بسته‌ی پایتونی کم است.</td>
+      <td><span class="mono">docker compose logs worker</span> را بخوان؛ پیام <span class="mono">ModuleNotFoundError</span> دقیقاً اسم بسته را می‌گوید.</td>
+    </tr>
+    <tr>
+      <td class="mono small">تست‌ها یک‌جا سبزند، در پستگرس قرمز</td>
+      <td>SQLite بعضی رفتارها را ندارد (قفل ردیفی، ایندکس جزئی).</td>
+      <td>تست‌های <span class="mono">postgres</span> را روی پستگرس اجرا کن؛ CI همین کار را می‌کند.</td>
+    </tr>
+  </table>
+
+  <div class="callout danger">
+    <span class="title">قبل از اینکه بگویی «پروژه خراب است»</span>
+    سه چیز را چک کن: (۱) پوشه‌ی درست، (۲) محیط مجازی فعال، (۳) <span class="mono">DB_ENGINE</span> با آنچه واقعاً داری هم‌خوان. تقریباً همه‌ی «خرابی»های اول کار یکی از همین سه است.
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="page-break" id="s9">
+  <h2>۹. برگه‌ی تقلب: دستورهای روزمره</h2>
+
+  <h3>بک‌اند (از داخل <span class="mono">backend</span>)</h3>
+  <table>
+    <tr><th style="width:56%">دستور</th><th>کار</th></tr>
+    <tr><td class="mono">python manage.py runserver</td><td>روشن کردن سرور توسعه</td></tr>
+    <tr><td class="mono">python manage.py migrate</td><td>اعمال تغییرات ساختار دیتابیس</td></tr>
+    <tr><td class="mono">python manage.py makemigrations</td><td>ساختن فایل مهاجرت پس از تغییر مدل‌ها</td></tr>
+    <tr><td class="mono">python manage.py seed_demo</td><td>داده و کاربران نمونه (بی‌خطر تکرار می‌شود)</td></tr>
+    <tr><td class="mono">python manage.py createsuperuser</td><td>ساختن کاربر مدیر</td></tr>
+    <tr><td class="mono">python manage.py check</td><td>چک کردن تنظیمات پروژه</td></tr>
+    <tr><td class="mono">python -m pytest apps tests -q</td><td>اجرای همه‌ی تست‌ها</td></tr>
+    <tr><td class="mono">python -m ruff check apps common config tests</td><td>بازرسی کد</td></tr>
+  </table>
+  <p class="small">ویندوز: به‌جای <span class="mono">python</span> می‌توانی <span class="mono">.\.venv\Scripts\python.exe</span> بنویسی تا مطمئن باشی درست اجرا می‌شود.</p>
+
+  <h3>فرانت‌اند (از داخل <span class="mono">frontend</span>)</h3>
+  <table>
+    <tr><th style="width:56%">دستور</th><th>کار</th></tr>
+    <tr><td class="mono">pnpm install</td><td>نصب بسته‌ها (یک‌بار، یا بعد از تغییر package.json)</td></tr>
+    <tr><td class="mono">pnpm dev</td><td>سرور توسعه با بازخوانی فوری</td></tr>
+    <tr><td class="mono">pnpm build</td><td>ساخت نسخه‌ی نهایی + بررسی نوع‌ها</td></tr>
+    <tr><td class="mono">pnpm typecheck</td><td>فقط بررسی نوع‌ها</td></tr>
+  </table>
+
+  <h3>داکر (از ریشه‌ی پروژه)</h3>
+  <table>
+    <tr><th style="width:56%">دستور</th><th>کار</th></tr>
+    <tr><td class="mono">docker compose up --build -d</td><td>ساخت و روشن کردن استک</td></tr>
+    <tr><td class="mono">docker compose ps</td><td>وضعیت سرویس‌ها</td></tr>
+    <tr><td class="mono">docker compose logs -f backend</td><td>لاگ زنده‌ی بک‌اند</td></tr>
+    <tr><td class="mono">docker compose exec backend python manage.py migrate</td><td>مهاجرت داخل کانتینر</td></tr>
+    <tr><td class="mono">docker compose down</td><td>خاموش کردن (داده می‌ماند)</td></tr>
+    <tr><td class="mono">docker compose down -v</td><td>پاک کردن کامل، شامل داده</td></tr>
+  </table>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="page-break" id="s10">
+  <h2>۱۰. واژه‌نامه‌ی کوچک</h2>
+  <table>
+    <tr><th style="width:22%">واژه</th><th>به زبان ساده</th></tr>
+    <tr><td><b>API</b></td><td>درهايی که یک برنامه برای حرف زدن با برنامه‌ی دیگر باز می‌گذارد. اینجا: آدرس‌های <span class="mono">/api/v1/…</span></td></tr>
+    <tr><td><b>JSON</b></td><td>قالب متنی ساده برای فرستادن داده؛ شبیه دفترچه‌ای با کلید و مقدار.</td></tr>
+    <tr><td><b>SPA</b></td><td>برنامه‌ای که یک‌بار در مرورگر باز می‌شود و بعد بدون بارگذاری مجدد صفحه، بین بخش‌ها جابه‌جا می‌شود.</td></tr>
+    <tr><td><b>ORM</b></td><td>لایه‌ای که به‌جای نوشتن دستور خام دیتابیس، با کد پایتونی با جدول‌ها کار می‌کنی.</td></tr>
+    <tr><td><b>Migration</b></td><td>فایل تغییرات ساختار دیتابیس؛ مثل نقشه‌ی اضافه‌کردن یک قفسه.</td></tr>
+    <tr><td><b>Endpoint</b></td><td>یک آدرس مشخص API با یک کار مشخص (مثلاً «لیست بلیت‌ها»).</td></tr>
+    <tr><td><b>Session / CSRF</b></td><td>راه شناساندن کاربر به سیستم؛ دو تکه دارد: کوکی ورود (که جاوااسکریپت نمی‌بیندش) و توکنی که فرانت همراه درخواست‌های تغییردهنده می‌فرستد.</td></tr>
+    <tr><td><b>Worker / Broker</b></td><td>کارگر پس‌زمینه و صفی که کارها در آن گذاشته می‌شوند.</td></tr>
+    <tr><td><b>Container</b></td><td>جعبه‌ی آماده‌ی یک برنامه، همراه وسایلش.</td></tr>
+    <tr><td><b>Reverse proxy</b></td><td>دربانی که درخواست‌ها را به سرویس درست می‌فرستد (اینجا Nginx).</td></tr>
+    <tr><td><b>Pinned version</b></td><td>قفل کردن شماره‌نسخه‌ی یک بسته، تا فردا نسخه‌ی تازه رفتار را عوض نکند.</td></tr>
+    <tr><td><b>Fixture / Factory</b></td><td>داده‌ی آماده‌ی تست؛ مثل نمونه‌ی از پیش ساخته‌شده برای آزمایش‌ها.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="page-break" id="s11">
+  <h2>۱۱. جمع‌بندی: نقش‌های ما در یک نگاه</h2>
+
+  <table>
+    <tr><th style="width:26%">ما</th><th>در حالت عادی</th><th>در داکر</th></tr>
+    <tr>
+      <td><b>سازنده</b></td>
+      <td>کد فرانت و بک را می‌نویسیم؛ مهاجرت می‌سازیم؛ تست و لینت را سبز نگه می‌داریم.</td>
+      <td>همان، به‌علاوه‌ی نگه‌داشتن ایمیج‌ها و تنظیمات کامپوز.</td>
+    </tr>
+    <tr>
+      <td><b>راه‌انداز</b></td>
+      <td>محیط مجازی، <span class="mono">.env</span>، <span class="mono">migrate</span>، دو سرور.</td>
+      <td>داکر را روشن، استک را بالا، migrate داخل کانتینر.</td>
+    </tr>
+    <tr>
+      <td><b>نگهدار</b></td>
+      <td>SQLite یا پستگرس محلی؛ از فایل دیتابیس بکاپ.</td>
+      <td>از پستگرس کانتینر بکاپ (<span class="mono">pg_dump</span>)، مراقب لاگ worker/beat.</td>
+    </tr>
+    <tr>
+      <td><b>کاربر و راوی</b></td>
+      <td colspan="2">با حساب‌های نمونه وارد می‌شویم، سناریوی فصل ۷ را اجرا می‌کنیم و توضیح می‌دهیم چه اتفاقی افتاد.</td>
+    </tr>
+  </table>
+
+  <h3>چک‌لیست قبل از اینکه بگویی «تمام شد»</h3>
+  <ul>
+    <li>هر سه آدرس جواب می‌دهند: برنامه، <span class="mono">/api/docs/</span> و <span class="mono">/health/</span>.</li>
+    <li>می‌توانی وارد شوی و یک بلیت بسازی.</li>
+    <li>یک انتقال وضعیت انجام دادی و در تاریخچه ثبت شد.</li>
+    <li><span class="mono">python -m pytest apps tests -q</span> سبز است.</li>
+    <li><span class="mono">python -m ruff check …</span> بدون خطاست.</li>
+    <li>می‌دانی داده‌ات کجاست (فایل SQLite یا کانتینر پستگرس) و چطور بکاپ بگیری.</li>
+  </ul>
+
+  <div class="callout good">
+    <span class="title">آخرین حرف</span>
+    این سیستم بزرگ به نظر می‌رسد چون اجزای زیادی دارد؛ ولی هر جز یک کار ساده می‌کند و همه با یک قانون به هم وصل‌اند: «هر تغییر باید از راه مجاز، توسط آدم مجاز، با ثبت شدن، انجام شود». اگر همین یک جمله را یادت بماند، بقیه‌ی جزئیات را می‌توانی از مستندات دربیاوری.
+  </div>
+
+  <p class="small" style="margin-top:18px">برای جزئیات بیشتر: <span class="mono">README.md</span> و پوشه‌ی <span class="mono">docs/</span> (معماری، الزامات، API، راهنمای توسعه). نسخه‌ی این دفترچه همراه با همان نسخه‌ی کد در مخزن نگه‌داری می‌شود.</p>
+</section>
+</body>
+</html>

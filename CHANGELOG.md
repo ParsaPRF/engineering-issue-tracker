@@ -8,6 +8,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **A step-by-step Persian manual, as a PDF in the repository** (`docs/manual/manual-fa.pdf`, 26
+  pages, A4): the product story and who does what, the three-tier architecture, every dependency
+  explained in plain language with its role in this project, prerequisites and setup on Windows and
+  Linux — both the two-terminal workflow and the Docker stack, with the reason to choose each — a
+  nine-step demo scenario, a troubleshooting table of the errors this project actually produces, a
+  command cheat-sheet and a glossary. Built from `docs/manual/manual.html` with headless
+  Chrome/Edge (no extra toolchain); Vazirmatn is embedded under its OFL licence, and
+  `docs/manual/README.md` records how to regenerate it.
 - **One command for both development servers: `scripts/dev.ps1`.** `runserver` and `pnpm dev` are two
   processes, so the documented loop needs two terminals and two directories — and starting either one
   from the wrong folder is the most common first-run mistake. The script checks the venv,
