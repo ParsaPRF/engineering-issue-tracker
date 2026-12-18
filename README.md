@@ -118,7 +118,20 @@ The backend is a modular monolith. Nine Django apps share one database and expos
 
 ## Docker Compose
 
-Install Docker with Compose v2 and support for `up --wait`. From the root of a fresh clone, copy [the environment template](.env.example) to `.env` with `cp .env.example .env`. If you already have a local `.env`, merge the required settings into it.
+> [!WARNING]
+> **Ubuntu users:** If Docker and a compatible Compose plugin are already working, skip the package removal step.
+>
+> If you're installing Docker Engine from Docker's official repository, first check for conflicting packages such as `docker.io`, `docker-compose`, `docker-compose-v2`, `docker-doc`, `docker-buildx`, `podman-docker`, `containerd`, and `runc`. Follow the [official Docker installation guide](https://docs.docker.com/engine/install/ubuntu/#uninstall-old-versions) to remove any conflicts before installing Docker Engine.
+
+> [!TIP]
+> Before starting the application, verify that Docker Engine is running and Docker Compose is available. The startup command below requires support for `docker compose up --wait`.
+>
+> ```bash
+> docker version
+> docker compose version
+> ```
+
+From the root of a fresh clone, copy [the environment template](.env.example) to `.env` with `cp .env.example .env`. If you already have a local `.env`, merge the required settings into it.
 
 Set a random `DJANGO_SECRET_KEY` of at least 32 characters and replace the example values for `POSTGRES_PASSWORD`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY`. Keep `.env` out of version control.
 
