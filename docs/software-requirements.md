@@ -1,5 +1,7 @@
 # Software Requirements
 
+**English** · [فارسی](software-requirements.fa.md)
+
 Choose **Local** to run Django and React directly on your computer, or **Docker** to run the full stack in containers. The table shows what to install on your computer for each option.
 
 | Software | Recommended version | Local | Docker |

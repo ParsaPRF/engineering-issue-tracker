@@ -1,5 +1,7 @@
 # Engineering Issue Tracker
 
+**English** · [فارسی](README.fa.md)
+
 [![CI](https://github.com/ParsaPRF/engineering-issue-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/ParsaPRF/engineering-issue-tracker/actions/workflows/ci.yml)
 [![Django](https://img.shields.io/badge/Django-5.2_LTS-092E20)](backend/requirements/base.txt)
 [![React](https://img.shields.io/badge/React-19-087EA4)](frontend/package.json)
