@@ -1,183 +1,184 @@
-# Engineering Issue & Ticket Tracking System
+# Engineering Issue Tracker
 
 [![CI](https://github.com/ParsaPRF/engineering-issue-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/ParsaPRF/engineering-issue-tracker/actions/workflows/ci.yml)
+[![Django](https://img.shields.io/badge/Django-5.2_LTS-092E20)](backend/requirements/base.txt)
+[![React](https://img.shields.io/badge/React-19-087EA4)](frontend/package.json)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6)](frontend/tsconfig.json)
+[![License](https://img.shields.io/badge/License-MIT-2563EB)](LICENSE)
 
-A production-oriented ticket tracking system for engineering teams: multiple projects, a
-controlled ticket lifecycle, assignment, collaboration, notifications, an immutable audit trail
-and a reporting dashboard.
+Engineering Issue Tracker helps teams track bugs, tasks, features, change requests, and support requests across projects. Each ticket gets a unique key such as `ENG-1`. Its timeline shows who started work, requested changes, or verified the fix.
 
-Built as a **modular monolith**: one Django deployment whose business capabilities are separate
-apps with their own models, services, API and tests.
+[Quick start](#quick-start) · [Try the demo](#try-the-demo) · [Ticket lifecycle](#ticket-lifecycle) · [Architecture](#architecture) · [Docker Compose](#docker-compose) · [API](#api) · [Testing](#testing)
 
-| Layer | Stack |
-| --- | --- |
-| Backend | Python 3.14, Django 5.2 LTS, Django REST Framework, PostgreSQL, Redis, Celery |
-| Frontend | React, TypeScript, Vite |
-| Infrastructure | Docker, Docker Compose, Nginx, MinIO (S3-compatible) |
-| Quality | pytest + pytest-django, OpenAPI 3 via drf-spectacular, ruff |
+![Manager dashboard showing six open tickets, one blocked ticket, and work grouped by priority, severity, and status](docs/screenshots/dashboard.png)
 
-## Documentation map
+## What you can do
 
-| Document | Contents |
-| --- | --- |
-| [Project manual — PDF, Persian](docs/manual/manual-fa.pdf) | the documentation: from clone to running, every library in plain language, local vs Docker on Windows and Linux, a demo scenario, troubleshooting and a glossary — [editable source](docs/manual/manual.html), [how to rebuild](docs/manual/README.md) |
-| [Changelog](CHANGELOG.md) | release notes, including the defects found and fixed |
+- **Triage incoming work.** Set priority for scheduling and severity for technical impact. Group tickets by component and label.
+- **Find work that needs attention.** Filter by project, assignee, or status, then sort by due date. Use **My assignments** for your own workload.
+- **Keep the discussion with the issue.** Add comments and private attachments, receive in-app notifications, and follow status changes on the timeline.
+- **Review delivery.** Compare workloads across engineers, spot blocked or unassigned tickets, and trace changes in the audit log.
 
-The API reference is generated from the code and cannot drift: OpenAPI 3 at `/api/schema/`, Swagger
-UI at `/api/docs/`, ReDoc at `/api/redoc/`. Short labels such as `ADR-008` in code comments and test
-docstrings are historical markers from the design record that shipped with earlier versions of this
-project; the decisions they name are described in the manual.
+<details>
+<summary>View the ticket queue and the history of a checkout bug</summary>
 
-## Quick start (local, no Docker)
+### Ticket queue
+
+![Ticket list with filters for overdue, unassigned, and open work in the Engineering Platform project](docs/screenshots/tickets.png)
+
+### Ticket history
+
+![ENG-1 showing reproduction steps, the assigned engineer, available actions, and the timeline from New to In progress](docs/screenshots/detail.png)
+
+</details>
+
+## Quick start
+
+For local development, use Python 3.12–3.14, Node.js 24, and pnpm. [CI](.github/workflows/ci.yml) uses Python 3.14, and [package.json](frontend/package.json) specifies the pnpm version. Clone the repository, then follow the local steps below or skip to [Docker Compose](#docker-compose).
 
 ```bash
-# backend
+git clone https://github.com/ParsaPRF/engineering-issue-tracker.git
+cd engineering-issue-tracker
+```
+
+**Terminal 1 — Django**
+
+Start in the repository root. The following setup uses SQLite, local file storage, and inline notification tasks. It needs no separate database or Redis server.
+
+```bash
 cd backend
 python -m venv .venv
-.venv/Scripts/activate          # Windows;  source .venv/bin/activate on Unix
-pip install -r requirements/development.txt
-cp ../.env.example .env         # edit secrets; local development defaults to SQLite
-python manage.py migrate        # needs no database server (ADR-008); `.env` is optional here
-python manage.py seed_demo      # optional: demo users, projects and tickets
-python manage.py runserver      # API + admin on :8000
-
-# frontend (second terminal)
-cd frontend
-pnpm install
-pnpm dev                        # SPA on :5173; proxies /api and /media to :8000
-
-# ...or start both halves with one command (Windows, from the repo root):
-#   pwsh -File scripts\dev.ps1     # see "One command instead of two terminals" below
+source .venv/bin/activate
+python -m pip install -r requirements/development.txt
+export CELERY_TASK_ALWAYS_EAGER=True
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
 ```
 
-Every path in that block is relative to **`backend/`**, which is where `requirements/`,
-`manage.py`, `pyproject.toml` and `.venv` live next to the code they configure. Run it one directory
-higher and both the install and the management commands fail — the errors name a missing file and
-never mention the working directory, so the checkout looks broken:
+On Windows PowerShell, replace the activation command with `.\.venv\Scripts\Activate.ps1` and the export command with `$env:CELERY_TASK_ALWAYS_EAGER = "True"`. To keep the setting across sessions, put `CELERY_TASK_ALWAYS_EAGER=True` in a local `.env` file at the repository root.
 
-```
-ERROR: Could not open requirements file: [Errno 2] No such file or directory:
-'requirements/development.txt'                                        # run from the repo root
+**Terminal 2 — React**
 
-python: can't open file '...\engineering-issue-tracker\manage.py': [Errno 2] No such file or
-directory                                                             # same cause
-```
-
-An activated environment shows `(.venv)` in the prompt, which says nothing about the directory you
-are standing in; `cd backend` first.
-
-### One command instead of two terminals (optional)
-
-The block above needs two shells: Django on `:8000` and Vite on `:5173`. When one command is handier
-(a long session, or a machine where a stray terminal gets closed by accident), Windows users can start
-both with:
-
-```powershell
-pwsh -File scripts\dev.ps1                                  # PowerShell 7
-powershell -ExecutionPolicy Bypass -File scripts\dev.ps1    # Windows PowerShell 5.1
-```
-
-It runs the same loop, not a different one — the same `runserver` and the same `pnpm dev` processes,
-hot reload included. Before starting anything it checks `backend\.venv`, `frontend\node_modules` and
-ports 8000/5173, applies pending migrations from `backend/`, then waits until both answer and prints
-the two URLs. Ctrl+C, or either process dying, stops both.
-
-It is a development launcher and nothing more: it changes no setting, adds no server and touches no
-deployment. On macOS/Linux the two commands in the block above are already all you need.
-
-API docs: <http://127.0.0.1:8000/api/docs/> · Frontend: <http://127.0.0.1:5173>
-
-## Quick start (Docker Compose)
+Start in the repository root again. Vite forwards API and media requests to Django on port 8000.
 
 ```bash
-cp .env.example .env            # set real secrets; compose refuses to start with placeholders
-docker compose up --build
+cd frontend
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open [the app](http://127.0.0.1:5173) and sign in with a demo account. On Windows, after installing both sets of dependencies, you can start both servers from the root with `pwsh -File scripts/dev.ps1` on subsequent runs.
+
+## Try the demo
+
+The [demo command](backend/apps/accounts/management/commands/seed_demo.py) prints the sign-in details and creates the **Engineering Platform** project. Use these accounts only in a local demo. Skip `seed_demo` if you want an empty database.
+
+1. Sign in as `engineer@example.com` and open **My assignments**. Find **ENG-1**, a checkout error triggered by an expired coupon.
+2. Open **Timeline** to see who accepted the report. Choose **Send to review**, then **Apply**.
+3. Sign out and sign in as `manager@example.com`, open **Tickets**, and select **ENG-1**. Choose **Request changes** to return it to the engineer or **Verify and resolve** to accept the fix. Confirm with **Apply**.
+
+## Roles and permissions
+
+A system role governs access across the installation. Membership determines what a user can do in a particular project. For example, a manager in one project can be a reporter in another.
+
+| Role | Scope | Typical actions |
+| --- | --- | --- |
+| Administrator | System | Manage users and roles, view all projects, and oversee activity. |
+| Project manager | Project | Manage members, triage reports, assign tickets, verify fixes, and close tickets. |
+| Engineer | Project | Take unassigned work, report blockers, and submit changes for review. |
+| Reporter | Project | File tickets, discuss findings, and reopen an issue if the fix fails. |
+
+See the [project permission rules](backend/apps/projects/permissions.py) for the checks behind each action.
+
+## Ticket lifecycle
+
+The API tells the interface which actions are available for the current ticket and user. This diagram shows the usual review path and common exceptions.
+
+```mermaid
+flowchart TD
+    N["New"] --> T["Triaged"]
+    N --> X["Rejected"]
+    N --> D["Duplicate"]
+    T --> W["In progress"]
+    W --> B["Blocked"]
+    B -->|Resume| W
+    W --> R["In review"]
+    R -->|Request changes| W
+    R -->|Verify| S["Resolved"]
+    S --> C["Closed"]
+    S --> O["Reopened"]
+    C --> O
+    O --> W
+```
+
+Starting work requires an assignee. Blocking, rejecting, marking a duplicate, or reopening a ticket requires a comment. A manager can also resolve work directly when verification happened outside the review queue. The [transition table](backend/apps/workflows/state_machine.py) lists every permitted move and its conditions.
+
+## Architecture
+
+The backend is a modular monolith. Nine Django apps share one database and expose a versioned REST API. The React client uses TypeScript, React Router, and TanStack Query. In the [Compose stack](docker-compose.yml), Nginx serves the built client and forwards API requests to Gunicorn.
+
+```mermaid
+flowchart TD
+    UI["React in the browser"] <-->|HTTP| Web["Nginx"]
+    Web -->|API requests| API["Django REST Framework"]
+    API --> DB["PostgreSQL 17"]
+    API -->|Attachments| Files["S3Mock"]
+    API -->|Cache and tasks| Redis["Redis 7"]
+    Beat["Celery Beat"] -->|Schedule tasks| Redis
+    Redis -->|Deliver tasks| Worker["Celery worker"]
+    Worker --> DB
+```
+
+| Directory | Contents |
+| --- | --- |
+| [backend/apps](backend/apps) | Accounts, projects, tickets, workflows, comments, attachments, notifications, audit, and reports |
+| [backend/config](backend/config) | Django settings, URL routing, and Celery configuration |
+| [frontend/src](frontend/src) | React pages, shared components, and API clients |
+| [docker](docker) | Dockerfiles, entrypoint, and Nginx configuration |
+| [scripts](scripts) | Development launchers and stack verification |
+
+## Docker Compose
+
+Install Docker with Compose v2 and support for `up --wait`. From the root of a fresh clone, copy [the environment template](.env.example) to `.env` with `cp .env.example .env`. If you already have a local `.env`, merge the required settings into it.
+
+Set a random `DJANGO_SECRET_KEY` of at least 32 characters and replace the example values for `POSTGRES_PASSWORD`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY`. Keep `.env` out of version control.
+
+```bash
+docker compose up --build --wait
 docker compose exec backend python manage.py migrate
 docker compose exec backend python manage.py createsuperuser
 ```
 
-| Service | URL |
-| --- | --- |
-| App (via Nginx) | <http://localhost:8080> |
-| API docs | <http://localhost:8080/api/docs/> |
-| S3 endpoint (s3mock) | <http://localhost:9090> |
+Open [the app](http://localhost:8080) or [Swagger UI](http://localhost:8080/api/docs/). To run the demo locally, use `docker compose exec backend python manage.py seed_demo`. Stop the stack with `docker compose down`.
 
-## Tests
+> [!IMPORTANT]
+> The bundled stack serves HTTP and uses S3Mock for local testing. Attachments can disappear when the storage container is recreated. For a live deployment, configure HTTPS and persistent S3-compatible storage.
+
+## API
+
+The REST API lives under `/api/v1/` and uses Django sessions with CSRF protection. With the local Django server running, explore [Swagger UI](http://127.0.0.1:8000/api/docs/), [ReDoc](http://127.0.0.1:8000/api/redoc/), or the [OpenAPI schema](http://127.0.0.1:8000/api/schema/).
+
+For a quick check without signing in, run `curl http://127.0.0.1:8000/health/`.
+
+## Testing
+
+From `backend/` with the virtual environment active, run the following checks.
 
 ```bash
-cd backend && .venv/Scripts/python -m pytest          # full suite
-cd backend && .venv/Scripts/python -m pytest -m postgres   # PostgreSQL-only checks
+pytest -q
+ruff check apps common config tests
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py spectacular --file schema.yml --fail-on-warn
 ```
 
-## Repository layout
+SQLite skips the concurrent ticket-key allocation test. With a configured PostgreSQL test database, run `DB_ENGINE=postgres pytest -m postgres` to exercise it.
 
-```
-eng-tracker/
-  backend/
-    config/            # settings package (base/development/production/test), urls, celery, wsgi/asgi
-    apps/
-      accounts/        # users, profiles, auth, system roles
-      projects/        # projects, memberships, components, permission kernel
-      tickets/         # tickets, labels, key allocation, assignment
-      workflows/       # state machine, transitions, status history
-      comments/        # ticket discussion
-      attachments/     # private file storage + authorising download
-      notifications/   # in-app notifications + Celery tasks
-      audit/           # append-only audit trail
-      reports/         # dashboard aggregation (no models)
-    common/            # abstract models, permissions, pagination, exception envelope
-    requirements/      # base/development/production pins (single source of truth)
-    manage.py
-  frontend/            # React + TypeScript + Vite SPA
-  docker/              # Dockerfiles, Nginx config, entrypoints
-  docs/manual/         # Persian step-by-step manual: PDF + editable HTML source + fonts
-  scripts/             # dev.ps1 (both dev servers, one command), demo_up.ps1, verify_stack.sh
-  docker-compose.yml
-  .env.example
-```
+From `frontend/`, run `pnpm build` to type-check the client and build the production bundle. The [CI workflow](https://github.com/ParsaPRF/engineering-issue-tracker/actions/workflows/ci.yml) also runs the backend suite against PostgreSQL and verifies the Compose stack.
 
-## Status
+## Documentation and license
 
-Implementation follows the nine phases in the project brief. **Nothing is marked complete merely
-because files exist** — every row below is a command that was actually executed, with its real result.
-
-| Check | Command | Result |
-| --- | --- | --- |
-| Backend tests (SQLite, local) | `pytest apps tests -q` | **245 passed, 1 skipped** — the skip is the PostgreSQL-only race test |
-| Backend tests (PostgreSQL 17, CI) | `pytest -q -ra` with `DB_ENGINE=postgres` | **238 passed, 0 skipped** — the concurrency test really runs |
-| Lint | `ruff check apps common config tests` | `All checks passed!` |
-| Django checks | `manage.py check` | `System check identified no issues (0 silenced).` |
-| Migrations | `manage.py makemigrations --check --dry-run` | `No changes detected` |
-| OpenAPI schema | `manage.py spectacular --fail-on-warn` | `Errors: 0`, `Warnings: 0`, 51 paths; served at `/api/schema/`, `/api/docs/`, `/api/redoc/` |
-| Demo data | `manage.py seed_demo` (twice) | 5 users, 1 project, 4 components, 6 tickets; second run created nothing (idempotent) |
-| Full stack | `docker compose up --build -d` + `scripts/verify_stack.sh` | 7 services healthy; Nginx serves the SPA and proxies the API; `/health/` reports `database ok, redis ok` |
-| Object storage round trip | upload + download through the API | stored under a random key in the S3 bucket, downloaded byte-identically, no public URL exposed |
-| Background work | `docker compose logs worker` | the worker (separate process) consumed the task from Redis: `send_notification ... succeeded: 'sent'`; 25/25 notifications dispatched |
-| Frontend typecheck + build | `pnpm build` in `frontend/` | `tsc --noEmit` clean, `vite build` exit 0 — 149 modules, 540 kB JS (158 kB gzip) |
-| Frontend ↔ API integration | real `runserver` + `vite` dev server | SPA shell 200, CSRF cookie via proxy, login via proxy (`HttpOnly` session), `me` + assignments + choices + transitions fetched, anonymous request → 403 |
-| CI pipeline | `.github/workflows/ci.yml` | 4 jobs green: lint/schema/migrations, PostgreSQL test suite, frontend build, and the **whole compose stack** verified end to end |
-
-### Verified end-to-end over real HTTP (the SPA's own path)
-
-```
-1. SPA shell: HTTP 200, #root present, entry /src/main.tsx
-2. CSRF via proxy: HTTP 200, csrftoken cookie on the SPA origin
-3. Login via proxy: engineer@example.com (ENGINEER), session cookie HttpOnly=true
-4. Authenticated data: me + my-assignments(2) + choices(10 statuses, 5 priorities)
-5. Workflow: ENG-5 (IN_REVIEW) → "Request changes"  (engineers may request changes, not resolve)
-6. Vite dev transforms: main.tsx, router.tsx, TicketDetailPage.tsx, http.ts → HTTP 200
-7. Anonymous request to /auth/me/ → 403 (the signal the SPA uses to detect a dead session)
-```
-
-### Not verified in this environment (stated explicitly, not glossed over)
-
-* **Browser rendering / visual QA**: the SPA was verified as a compiled bundle, through its real
-  network path (Nginx and the Vite proxy) and by API calls with cookies and CSRF — but no browser was
-  driven by hand or by a headless runner, so layout, drawer behaviour and focus management at real
-  viewport sizes are unrendered.
-* **Object persistence across a container restart**: the shipped S3 implementation (`adobe/s3mock`)
-  keeps objects in memory. Use MinIO, SeaweedFS, Ceph RGW or real S3 — one env var — if attachments
-  must survive `docker compose down`.
-
-How to verify them, and what to look at instead, is written up in the manual: [local setup, Docker,
-troubleshooting and checklists](docs/manual/manual-fa.pdf).
+- [Persian user and setup manual (PDF)](docs/manual/manual-fa.pdf) · [Editable source](docs/manual/manual.html) · [Rebuild instructions](docs/manual/README.md)
+- [Changelog](CHANGELOG.md)
+- [MIT license](LICENSE)
