@@ -95,22 +95,7 @@ See the [project permission rules](backend/apps/projects/permissions.py) for the
 
 The API tells the interface which actions are available for the current ticket and user. This diagram shows the usual review path and common exceptions.
 
-```mermaid
-flowchart TD
-    N["New"] --> T["Triaged"]
-    N --> X["Rejected"]
-    N --> D["Duplicate"]
-    T --> W["In progress"]
-    W --> B["Blocked"]
-    B -->|Resume| W
-    W --> R["In review"]
-    R -->|Request changes| W
-    R -->|Verify| S["Resolved"]
-    S --> C["Closed"]
-    S --> O["Reopened"]
-    C --> O
-    O --> W
-```
+![Ticket lifecycle from new through triage, work, review, resolution and closure, with paths for blockers, changes, reopening, rejection and duplicates](docs/diagrams/ticket-lifecycle.png)
 
 Starting work requires an assignee. Blocking, rejecting, marking a duplicate, or reopening a ticket requires a comment. A manager can also resolve work directly when verification happened outside the review queue. The [transition table](backend/apps/workflows/state_machine.py) lists every permitted move and its conditions.
 
@@ -118,17 +103,7 @@ Starting work requires an assignee. Blocking, rejecting, marking a duplicate, or
 
 The backend is a modular monolith. Nine Django apps share one database and expose a versioned REST API. The React client uses TypeScript, React Router, and TanStack Query. In the [Compose stack](docker-compose.yml), Nginx serves the built client and forwards API requests to Gunicorn.
 
-```mermaid
-flowchart TD
-    UI["React in the browser"] <-->|HTTP| Web["Nginx"]
-    Web -->|API requests| API["Django REST Framework"]
-    API --> DB["PostgreSQL 17"]
-    API -->|Attachments| Files["S3Mock"]
-    API -->|Cache and tasks| Redis["Redis 7"]
-    Beat["Celery Beat"] -->|Schedule tasks| Redis
-    Redis -->|Deliver tasks| Worker["Celery worker"]
-    Worker --> DB
-```
+![React connects through Nginx to Django, which uses S3Mock, PostgreSQL and Redis. Celery Beat schedules work through Redis for the Celery worker.](docs/diagrams/architecture.png)
 
 | Directory | Contents |
 | --- | --- |
