@@ -68,6 +68,9 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
+> [!TIP]
+> For consistent frontend builds, use the pnpm version specified in the `packageManager` field of [frontend/package.json](frontend/package.json). The `--frozen-lockfile` flag installs the dependency versions recorded in [pnpm-lock.yaml](frontend/pnpm-lock.yaml) and stops the installation if the lockfile needs updating.
+
 Open [the app](http://127.0.0.1:5173) and sign in with a demo account. On Windows, after installing both sets of dependencies, you can start both servers from the root with `pwsh -File scripts/dev.ps1` on subsequent runs.
 
 ## Try the demo
