@@ -8,7 +8,7 @@
 
 Engineering Issue Tracker helps teams track bugs, tasks, features, change requests, and support requests across projects. Each ticket gets a unique key such as `ENG-1`. Its timeline shows who started work, requested changes, or verified the fix.
 
-[Quick start](#quick-start) · [Try the demo](#try-the-demo) · [Ticket lifecycle](#ticket-lifecycle) · [Architecture](#architecture) · [Docker Compose](#docker-compose) · [API](#api) · [Testing](#testing)
+[Software Requirements](docs/software-requirements.md) · [Quick start](#quick-start) · [Try the demo](#try-the-demo) · [Ticket lifecycle](#ticket-lifecycle) · [Architecture](#architecture) · [Docker Compose](#docker-compose) · [API](#api) · [Testing](#testing)
 
 ![Manager dashboard showing six open tickets, one blocked ticket, and work grouped by priority, severity, and status](docs/screenshots/dashboard.png)
 
@@ -34,7 +34,7 @@ Engineering Issue Tracker helps teams track bugs, tasks, features, change reques
 
 ## Quick start
 
-For local development, use Python 3.12–3.14, Node.js 24, and pnpm. [CI](.github/workflows/ci.yml) uses Python 3.14, and [package.json](frontend/package.json) specifies the pnpm version. Clone the repository, then follow the local steps below or skip to [Docker Compose](#docker-compose).
+Check the [Software Requirements](docs/software-requirements.md) for your setup. Clone the repository, then follow the local steps below or skip to [Docker Compose](#docker-compose).
 
 ```bash
 git clone https://github.com/ParsaPRF/engineering-issue-tracker.git
