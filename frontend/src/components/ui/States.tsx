@@ -7,16 +7,18 @@
  * instead of a page reload.
  */
 
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import { Spinner } from './Button'
 import { errorMessage } from '../../lib/http'
 
 /** Full-panel loading indicator. `label` is announced, not only shown. */
-export function LoadingState({ label = 'Loading…' }: { label?: string }) {
+export function LoadingState({ label }: { label?: string }) {
+  const { t } = useTranslation()
   return (
     <div className="page-loading" role="status">
       <Spinner size={18} />
-      <span>{label}</span>
+      <span>{label ?? t('Loading…')}</span>
     </div>
   )
 }
@@ -56,18 +58,19 @@ export interface ErrorStateProps {
  * The message comes from `ApiError.detail`, which is the backend's own sentence — so a 403 says
  * "Only administrators may search the directory" rather than a generic failure.
  */
-export function ErrorState({ title = 'Something went wrong', error, onRetry, inline = false }: ErrorStateProps) {
+export function ErrorState({ title, error, onRetry, inline = false }: ErrorStateProps) {
+  const { t } = useTranslation()
   return (
     <div className={`state state--error${inline ? ' state--inline' : ''}`} role="alert">
       <div className="state__icon" aria-hidden="true">
         !
       </div>
-      <p className="state__title">{title}</p>
+      <p className="state__title">{title ?? t('Something went wrong')}</p>
       <p className="state__message">{errorMessage(error)}</p>
       {onRetry ? (
         <div className="state__actions">
           <button type="button" className="btn btn--secondary btn--sm" onClick={onRetry}>
-            Try again
+            {t('Try again')}
           </button>
         </div>
       ) : null}
@@ -82,6 +85,7 @@ export function ErrorState({ title = 'Something went wrong', error, onRetry, inl
  * to one field — a `code` like `edit_window_closed` has no input to sit under.
  */
 export function FormAlert({ error }: { error: unknown }) {
+  useTranslation()
   if (!error) return null
   return (
     <div className="form-alert" role="alert">

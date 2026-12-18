@@ -1,3 +1,5 @@
+import { statusLabel } from '../../lib/format'
+import { messageText } from '../../lib/i18n'
 /**
  * Ticket hooks.
  *
@@ -11,6 +13,7 @@
  * change with the status, and the buttons must be re-read from the backend rather than recomputed.
  */
 
+import { t } from 'i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, ensureCsrfCookie } from '../../lib/http'
 import { queryKeys } from '../../lib/queryClient'
@@ -116,10 +119,10 @@ export function useCreateTicket() {
     },
     onSuccess: (ticket) => {
       invalidateTicketCollections(queryClient)
-      toast.success('Ticket created', `${ticket.key}: ${ticket.title}`)
+      toast.success(t("Ticket created"), `${ticket.key}: ${ticket.title}`)
     },
     // Field errors are applied to the form by the screen; the toast carries the summary.
-    onError: (error) => toast.error('Could not create the ticket', detailOf(error)),
+    onError: (error) => toast.error(t("Could not create the ticket"), detailOf(error)),
   })
 }
 
@@ -134,9 +137,9 @@ export function useUpdateTicket(id: string) {
     onSuccess: (ticket) => {
       queryClient.setQueryData<Ticket>(queryKeys.tickets.detail(id), ticket)
       invalidateTicketCollections(queryClient)
-      toast.success('Ticket updated')
+      toast.success(t("Ticket updated"))
     },
-    onError: (error) => toast.error('Could not update the ticket', detailOf(error)),
+    onError: (error) => toast.error(t("Could not update the ticket"), detailOf(error)),
   })
 }
 
@@ -153,9 +156,9 @@ export function useAssignTicket(id: string) {
       invalidateTicketCollections(queryClient)
       // Reassignment can unlock an assignee-required transition, so the move list is stale too.
       void queryClient.invalidateQueries({ queryKey: queryKeys.tickets.transitions(id) })
-      toast.success(ticket.assignee ? `Assigned to ${ticket.assignee.full_name}` : 'Ticket unassigned')
+      toast.success(ticket.assignee ? t("Assigned to {{value}}", { value: ticket.assignee.full_name }) : t("Ticket unassigned"))
     },
-    onError: (error) => toast.error('Could not change the assignee', detailOf(error)),
+    onError: (error) => toast.error(t("Could not change the assignee"), detailOf(error)),
   })
 }
 
@@ -179,9 +182,9 @@ export function useTransitionTicket(id: string) {
       void queryClient.invalidateQueries({ queryKey: queryKeys.tickets.history(id) })
       void queryClient.invalidateQueries({ queryKey: queryKeys.tickets.comments(id) })
       invalidateTicketCollections(queryClient)
-      toast.success('Status changed', `Now ${ticket.status.replace(/_/g, ' ').toLowerCase()}.`)
+      toast.success(t("Status changed"), t("Now {{value}}.", { value: statusLabel(ticket.status) }))
     },
-    onError: (error) => toast.error('Could not change the status', detailOf(error)),
+    onError: (error) => toast.error(t("Could not change the status"), detailOf(error)),
   })
 }
 
@@ -209,7 +212,7 @@ export function useAddComment(ticketId: string) {
       void queryClient.invalidateQueries({ queryKey: queryKeys.tickets.detail(ticketId) })
       void queryClient.invalidateQueries({ queryKey: queryKeys.tickets.lists() })
     },
-    onError: (error) => toast.error('Could not post the comment', detailOf(error)),
+    onError: (error) => toast.error(t("Could not post the comment"), detailOf(error)),
   })
 }
 
@@ -223,10 +226,10 @@ export function useUpdateComment(ticketId: string) {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.tickets.comments(ticketId) })
-      toast.success('Comment updated')
+      toast.success(t("Comment updated"))
     },
     // `edit_window_closed` is a 400 whose explanation the user needs verbatim.
-    onError: (error) => toast.error('Could not edit the comment', detailOf(error)),
+    onError: (error) => toast.error(t("Could not edit the comment"), detailOf(error)),
   })
 }
 
@@ -241,9 +244,9 @@ export function useDeleteComment(ticketId: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.tickets.comments(ticketId) })
       void queryClient.invalidateQueries({ queryKey: queryKeys.tickets.detail(ticketId) })
-      toast.success('Comment deleted')
+      toast.success(t("Comment deleted"))
     },
-    onError: (error) => toast.error('Could not delete the comment', detailOf(error)),
+    onError: (error) => toast.error(t("Could not delete the comment"), detailOf(error)),
   })
 }
 
@@ -268,12 +271,12 @@ export function useUploadAttachment(ticketId: string) {
     onSuccess: (attachment) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.tickets.attachments(ticketId) })
       void queryClient.invalidateQueries({ queryKey: queryKeys.tickets.detail(ticketId) })
-      toast.success('File uploaded', attachment.original_name)
+      toast.success(t("File uploaded"), attachment.original_name)
     },
     // The validator's rejection (extension allow-list, size) arrives as a `file` field error.
     onError: (error) => {
       const fieldMessage = error instanceof ApiError ? error.fieldErrors('file')[0] : null
-      toast.error('Could not upload the file', fieldMessage ?? detailOf(error))
+      toast.error(t("Could not upload the file"), fieldMessage ?? detailOf(error))
     },
   })
 }
@@ -289,12 +292,12 @@ export function useDeleteAttachment(ticketId: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.tickets.attachments(ticketId) })
       void queryClient.invalidateQueries({ queryKey: queryKeys.tickets.detail(ticketId) })
-      toast.success('Attachment deleted')
+      toast.success(t("Attachment deleted"))
     },
-    onError: (error) => toast.error('Could not delete the attachment', detailOf(error)),
+    onError: (error) => toast.error(t("Could not delete the attachment"), detailOf(error)),
   })
 }
 
 function detailOf(error: unknown): string {
-  return error instanceof ApiError ? error.detail : 'Please try again.'
+  return error instanceof ApiError ? messageText(error.detail) : t("Please try again.")
 }

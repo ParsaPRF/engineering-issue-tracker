@@ -10,6 +10,7 @@
  * components as protection would be the mistake this comment exists to prevent.
  */
 
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuthContext } from './hooks/useAuthContext'
@@ -17,15 +18,16 @@ import { ErrorState, LoadingState } from '../../components/ui/States'
 import type { ProjectRole, SystemRole } from '../../types/api'
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
+  const { t } = useTranslation()
   const { isAuthenticated, isLoading, error } = useAuthContext()
   const location = useLocation()
 
-  if (isLoading) return <LoadingState label="Checking your session…" />
+  if (isLoading) return <LoadingState label={t('Checking your session…')} />
 
   if (error?.kind === 'failed') {
     // A session probe that failed for a reason other than "anonymous" is not a login problem;
     // sending the user to /login would just fail again with the same error.
-    return <ErrorState title="Could not verify your session" error={error.error} />
+    return <ErrorState title={t('Could not verify your session')} error={error.error} />
   }
 
   if (!isAuthenticated) {
@@ -38,10 +40,11 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
 /** Redirect an already-authenticated visitor away from /login and /register. */
 export function PublicOnlyRoute({ children }: { children: ReactNode }) {
+  const { t } = useTranslation()
   const { isAuthenticated, isLoading } = useAuthContext()
   const location = useLocation()
 
-  if (isLoading) return <LoadingState label="Checking your session…" />
+  if (isLoading) return <LoadingState label={t('Checking your session…')} />
   if (isAuthenticated) {
     const params = new URLSearchParams(location.search)
     const next = params.get('next')

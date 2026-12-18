@@ -1,3 +1,4 @@
+import { formatNumber } from '../../lib/i18n'
 /**
  * Card, page header, tabs, stat card and the small structural pieces screens are assembled from.
  *
@@ -6,6 +7,7 @@
  * without a component library.
  */
 
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { initials } from '../../lib/format'
@@ -47,11 +49,12 @@ export interface PageHeaderProps {
 }
 
 export function PageHeader({ title, subtitle, actions, breadcrumbs }: PageHeaderProps) {
+  const { t } = useTranslation()
   return (
     <div className="page-header">
       <div className="page-header__main">
         {breadcrumbs && breadcrumbs.length > 0 ? (
-          <nav className="breadcrumbs" aria-label="Breadcrumb">
+          <nav className="breadcrumbs" aria-label={t('Breadcrumb')}>
             {breadcrumbs.map((crumb, index) => (
               <span key={`${crumb.label}-${index}`} className="row row--nowrap">
                 {index > 0 ? <span className="breadcrumbs__sep" aria-hidden="true">/</span> : null}
@@ -82,7 +85,7 @@ export function StatCard({ label, value, meta, accent = 'none' }: StatCardProps)
   return (
     <div className={`stat-card${accentClass}`}>
       <span className="stat-card__label">{label}</span>
-      <span className="stat-card__value">{value}</span>
+      <span className="stat-card__value">{typeof value === 'number' ? formatNumber(value) : value}</span>
       {meta ? <span className="stat-card__meta">{meta}</span> : null}
     </div>
   )
@@ -122,7 +125,7 @@ export function Tabs({
           onClick={() => onChange(tab.id)}
         >
           {tab.label}
-          {tab.count !== undefined ? <span className="tabs__count">{tab.count}</span> : null}
+          {tab.count !== undefined ? <span className="tabs__count">{formatNumber(tab.count)}</span> : null}
         </button>
       ))}
     </div>

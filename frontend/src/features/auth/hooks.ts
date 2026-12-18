@@ -1,3 +1,5 @@
+import { roleLabel } from '../../lib/format'
+import { messageText } from '../../lib/i18n'
 /**
  * Auth hooks: the session query and every mutation that changes who the caller is.
  *
@@ -16,6 +18,7 @@
  *   extra fetch is worth never showing a value the server did not confirm.
  */
 
+import { t } from 'i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, apiGet, ensureCsrfCookie, isUnauthenticated } from '../../lib/http'
 import { queryKeys } from '../../lib/queryClient'
@@ -123,10 +126,10 @@ export function useUpdateMe() {
     },
     onSuccess: (user) => {
       queryClient.setQueryData(queryKeys.auth.me, user)
-      toast.success('Profile updated')
+      toast.success(t("Profile updated"))
     },
     onError: (error) => {
-      toast.error('Could not update profile', errorMessageOf(error))
+      toast.error(t("Could not update profile"), errorMessageOf(error))
     },
   })
 }
@@ -139,8 +142,8 @@ export function useChangePassword() {
       await ensureCsrfCookie()
       return authApi.changePassword(payload)
     },
-    onSuccess: () => toast.success('Password changed'),
-    onError: (error) => toast.error('Could not change password', errorMessageOf(error)),
+    onSuccess: () => toast.success(t("Password changed")),
+    onError: (error) => toast.error(t("Could not change password"), errorMessageOf(error)),
   })
 }
 
@@ -173,9 +176,9 @@ export function useChangeUserRole() {
     onSuccess: (user) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.list({}) })
       queryClient.invalidateQueries({ queryKey: ['auth', 'users'] })
-      toast.success('Role updated', `${user.full_name} is now ${user.system_role}.`)
+      toast.success(t("Role updated"), t("{{name}} is now {{role}}.", { name: user.full_name, role: roleLabel(user.system_role) }))
     },
-    onError: (error) => toast.error('Could not change role', errorMessageOf(error)),
+    onError: (error) => toast.error(t("Could not change role"), errorMessageOf(error)),
   })
 }
 
@@ -190,9 +193,9 @@ export function useSetUserActive() {
     },
     onSuccess: (user) => {
       queryClient.invalidateQueries({ queryKey: ['auth', 'users'] })
-      toast.success(user.is_active ? 'Account activated' : 'Account deactivated', user.full_name)
+      toast.success(user.is_active ? t("Account activated") : t("Account deactivated"), user.full_name)
     },
-    onError: (error) => toast.error('Could not change the account', errorMessageOf(error)),
+    onError: (error) => toast.error(t("Could not change the account"), errorMessageOf(error)),
   })
 }
 
@@ -215,5 +218,5 @@ export function useUnreadNotificationCount(enabled: boolean) {
 }
 
 function errorMessageOf(error: unknown): string {
-  return error instanceof ApiError ? error.detail : 'Please try again.'
+  return error instanceof ApiError ? messageText(error.detail) : t("Please try again.")
 }

@@ -14,6 +14,7 @@
  *    form simply has no inputs for them and the dedicated controls are the only way to change them.
  */
 
+import { useTranslation } from 'react-i18next'
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -65,6 +66,7 @@ const BLOCKED_REASONS: Record<string, string> = {
 type TabId = 'discussion' | 'timeline' | 'attachments';
 
 export function TicketDetailPage() {
+  const { t } = useTranslation()
   const { ticketId } = useParams<{ ticketId: string }>();
   const { user } = useAuthContext();
   const [tab, setTab] = useState<TabId>('discussion');
@@ -97,13 +99,13 @@ export function TicketDetailPage() {
   /** Download failures cannot go through the mutation toast, so they get their own alert box. */
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
-  if (ticket.isLoading) return <LoadingState label="Loading ticket…" />;
+  if (ticket.isLoading) return <LoadingState label={t('Loading ticket…')} />;
 
   if (ticket.isError) {
     return (
       <Card>
         <ErrorState
-          title="Could not load this ticket"
+          title={t('Could not load this ticket')}
           error={ticket.error}
           onRetry={() => void ticket.refetch()}
         />
@@ -114,7 +116,7 @@ export function TicketDetailPage() {
   if (!ticket.data) {
     return (
       <Card>
-        <EmptyState title="Ticket not found" message="It may have been removed, or you may not have access to it." />
+        <EmptyState title={t('Ticket not found')} message={t('It may have been removed, or you may not have access to it.')} />
       </Card>
     );
   }
@@ -131,7 +133,7 @@ export function TicketDetailPage() {
       saveBlob(blob, attachment.original_name);
     } catch (error) {
       // Surfaced through the same toast channel the mutations use.
-      setDownloadError(error instanceof Error ? error.message : 'The file could not be downloaded.');
+      setDownloadError(error instanceof Error ? error.message : t('The file could not be downloaded.'));
     }
   };
 
@@ -139,7 +141,7 @@ export function TicketDetailPage() {
     <>
       <PageHeader
         breadcrumbs={[
-          { label: 'Tickets', to: '/tickets' },
+          { label: t('Tickets'), to: '/tickets' },
           { label: data.key },
         ]}
         title={data.title}
@@ -147,16 +149,16 @@ export function TicketDetailPage() {
           <span className="row">
             <Link to={`/projects/${data.project.id}`}>{data.project.name}</Link>
             <span className="breadcrumbs__sep">·</span>
-            <span>reported {formatRelative(data.created_at)}</span>
+            <span>{t('reported')} {formatRelative(data.created_at)}</span>
           </span>
         }
         actions={
           <>
             <Button variant="secondary" onClick={() => void ticket.refetch()} loading={ticket.isFetching}>
-              Refresh
+              {t('Refresh')}
             </Button>
             <Button variant="secondary" onClick={() => setEditOpen(true)}>
-              Edit details
+              {t('Edit details')}
             </Button>
           </>
         }
@@ -174,27 +176,27 @@ export function TicketDetailPage() {
                   <PriorityBadge priority={data.priority} />
                   <SeverityBadge severity={data.severity} />
                   <TypeBadge type={data.type} />
-                  {data.is_overdue ? <span className="badge badge--danger">Overdue</span> : null}
+                  {data.is_overdue ? <span className="badge badge--danger">{t('Overdue')}</span> : null}
                 </span>
-                <span className="field__hint">Updated {formatRelative(data.updated_at)}</span>
+                <span className="field__hint">{t('Updated')} {formatRelative(data.updated_at)}</span>
               </div>
 
               <div>
-                <p className="field__label">Move this ticket</p>
+                <p className="field__label">{t('Move this ticket')}</p>
                 {transitions.isLoading ? (
-                  <LoadingState label="Checking available transitions…" />
+                  <LoadingState label={t('Checking available transitions…')} />
                 ) : transitions.isError ? (
                   <ErrorState
                     inline
-                    title="Could not load transitions"
+                    title={t('Could not load transitions')}
                     error={transitions.error}
                     onRetry={() => void transitions.refetch()}
                   />
                 ) : allowed.length === 0 ? (
                   <p className="field__hint">
-                    No status changes are available to you from{' '}
+                    {t('No status changes are available to you from')}{' '}
                     <strong>{statusLabel(data.status)}</strong>
-                    {isAssignee || isReporter ? ' at the moment' : ' with your project role'}.
+                    {isAssignee || isReporter ? t(' at the moment') : t(' with your project role')}.
                   </p>
                 ) : (
                   <div className="transition-bar" style={{ marginTop: 'var(--space-2)' }}>
@@ -207,23 +209,23 @@ export function TicketDetailPage() {
                           title={
                             move.available
                               ? move.requires_comment
-                                ? 'A comment is required for this transition.'
+                                ? t('A comment is required for this transition.')
                                 : undefined
-                              : move.blocked_by.map((reason) => BLOCKED_REASONS[reason] ?? reason).join(', ')
+                              : move.blocked_by.map((reason) => t(BLOCKED_REASONS[reason] ?? reason)).join(', ')
                           }
                           onClick={() => {
                             setTransitionComment('');
                             setPendingTransition(move);
                           }}
                         >
-                          {move.label}
+                          {t(move.label)}
                         </Button>
                         {!move.available ? (
                           <span className="transition-blocked">
-                            {move.blocked_by.map((reason) => BLOCKED_REASONS[reason] ?? reason).join(', ')}
+                            {move.blocked_by.map((reason) => t(BLOCKED_REASONS[reason] ?? reason)).join(', ')}
                           </span>
                         ) : move.requires_comment ? (
-                          <span className="transition-blocked">comment required</span>
+                          <span className="transition-blocked">{t('comment required')}</span>
                         ) : null}
                       </span>
                     ))}
@@ -250,9 +252,9 @@ export function TicketDetailPage() {
             title={
               <Tabs
                 tabs={[
-                  { id: 'discussion', label: 'Discussion', count: comments.data?.length },
-                  { id: 'timeline', label: 'Timeline', count: history.data?.length },
-                  { id: 'attachments', label: 'Attachments', count: attachments.data?.length },
+                  { id: 'discussion', label: t('Discussion'), count: comments.data?.length },
+                  { id: 'timeline', label: t('Timeline'), count: history.data?.length },
+                  { id: 'attachments', label: t('Attachments'), count: attachments.data?.length },
                 ]}
                 active={tab}
                 onChange={(id) => setTab(id as TabId)}
@@ -268,8 +270,8 @@ export function TicketDetailPage() {
                 ) : (comments.data?.length ?? 0) === 0 ? (
                   <EmptyState
                     inline
-                    title="No comments yet"
-                    message="Discussion is visible to everyone who can see this ticket."
+                    title={t('No comments yet')}
+                    message={t('Discussion is visible to everyone who can see this ticket.')}
                   />
                 ) : (
                   <ul>
@@ -279,13 +281,13 @@ export function TicketDetailPage() {
                         <div className="comment__main">
                           <div className="comment__header">
                             <span className="comment__author">
-                              {comment.author ? displayName(comment.author) : 'Deleted user'}
+                              {comment.author ? displayName(comment.author) : t('Deleted user')}
                             </span>
                             <span className="comment__time" title={formatDateTime(comment.created_at)}>
                               {formatRelative(comment.created_at)}
                             </span>
                             {comment.is_edited ? (
-                              <span className="badge badge--outline">edited</span>
+                              <span className="badge badge--outline">{t('edited')}</span>
                             ) : null}
                           </div>
 
@@ -295,7 +297,7 @@ export function TicketDetailPage() {
                                 value={editingCommentBody}
                                 onChange={(event) => setEditingCommentBody(event.target.value)}
                                 rows={4}
-                                aria-label="Edit comment"
+                                aria-label={t('Edit comment')}
                               />
                               <div className="row">
                                 <Button
@@ -309,10 +311,10 @@ export function TicketDetailPage() {
                                     )
                                   }
                                 >
-                                  Save
+                                  {t('Save')}
                                 </Button>
                                 <Button size="sm" variant="ghost" onClick={() => setEditingComment(null)}>
-                                  Cancel
+                                  {t('Cancel')}
                                 </Button>
                               </div>
                             </div>
@@ -336,12 +338,12 @@ export function TicketDetailPage() {
                                   setEditingCommentBody(comment.body);
                                 }}
                               >
-                                Edit
+                                {t('Edit')}
                               </Button>
                             ) : null}
                             {user && (comment.author?.id === user.id || user.system_role === 'ADMIN') ? (
                               <Button size="sm" variant="danger-ghost" onClick={() => setCommentToDelete(comment)}>
-                                Delete
+                                {t('Delete')}
                               </Button>
                             ) : null}
                           </div>
@@ -363,11 +365,11 @@ export function TicketDetailPage() {
                     rows={3}
                     value={commentDraft}
                     onChange={(event) => setCommentDraft(event.target.value)}
-                    placeholder="Add a comment…"
-                    aria-label="New comment"
+                    placeholder={t('Add a comment…')}
+                    aria-label={t('New comment')}
                   />
                   <div className="row row--between">
-                    <span className="field__hint">Comments are visible to everyone on the project.</span>
+                    <span className="field__hint">{t('Comments are visible to everyone on the project.')}</span>
                     <Button
                       type="submit"
                       variant="primary"
@@ -375,7 +377,7 @@ export function TicketDetailPage() {
                       loading={addComment.isPending}
                       disabled={!commentDraft.trim()}
                     >
-                      Comment
+                      {t('Comment')}
                     </Button>
                   </div>
                 </form>
@@ -388,7 +390,7 @@ export function TicketDetailPage() {
               ) : history.isError ? (
                 <ErrorState error={history.error} onRetry={() => void history.refetch()} inline />
               ) : (history.data?.length ?? 0) === 0 ? (
-                <EmptyState inline title="No status history" message="Status changes are recorded here." />
+                <EmptyState inline title={t('No status history')} message={t('Status changes are recorded here.')} />
               ) : (
                 <div className="card__body">
                   <ol className="timeline">
@@ -400,10 +402,10 @@ export function TicketDetailPage() {
                           <span>
                             {entry.from_status ? (
                               <>
-                                moved <StatusBadge status={entry.from_status} /> →
+                                {t('moved')} <StatusBadge status={entry.from_status} /> →
                               </>
                             ) : (
-                              'created as'
+                              t('created as')
                             )}{' '}
                             <StatusBadge status={entry.to_status} />
                           </span>
@@ -428,8 +430,8 @@ export function TicketDetailPage() {
                 ) : (attachments.data?.length ?? 0) === 0 ? (
                   <EmptyState
                     inline
-                    title="No attachments"
-                    message="Files are stored privately and streamed only to people who can see this ticket."
+                    title={t('No attachments')}
+                    message={t('Files are stored privately and streamed only to people who can see this ticket.')}
                   />
                 ) : (
                   <ul className="attachment-list">
@@ -453,14 +455,14 @@ export function TicketDetailPage() {
                           variant="secondary"
                           onClick={() => void handleDownload(attachment)}
                         >
-                          Download
+                          {t('Download')}
                         </Button>
                         <Button
                           size="sm"
                           variant="danger-ghost"
                           onClick={() => setAttachmentToDelete(attachment)}
                         >
-                          Delete
+                          {t('Delete')}
                         </Button>
                       </li>
                     ))}
@@ -469,7 +471,7 @@ export function TicketDetailPage() {
 
                 <div className="dropzone">
                   <label className="btn btn--secondary btn--sm" htmlFor="attachment-input">
-                    Upload a file
+                    {t('Upload a file')}
                   </label>
                   <input
                     id="attachment-input"
@@ -482,8 +484,8 @@ export function TicketDetailPage() {
                       event.target.value = '';
                     }}
                   />
-                  {upload.isPending ? <span>Uploading…</span> : null}
-                  <span>Extensions and size are validated by the server.</span>
+                  {upload.isPending ? <span>{t('Uploading…')}</span> : null}
+                  <span>{t('Extensions and size are validated by the server.')}</span>
                 </div>
               </>
             ) : null}
@@ -492,31 +494,31 @@ export function TicketDetailPage() {
 
         {/* ---- Metadata + assignment ------------------------------------- */}
         <aside className="detail-aside detail-aside--sticky">
-          <Card title="Details">
+          <Card title={t('Details')}>
             <div className="meta-list">
-              <MetaRow label="Reporter">
+              <MetaRow label={t('Reporter')}>
                 <span className="row row--nowrap" style={{ justifyContent: 'flex-end' }}>
                   <Avatar name={data.reporter ? data.reporter.full_name : null} size="sm" />
                   {data.reporter ? displayName(data.reporter) : '—'}
                 </span>
               </MetaRow>
-              <MetaRow label="Assignee">
+              <MetaRow label={t('Assignee')}>
                 {data.assignee ? (
                   <span className="row row--nowrap" style={{ justifyContent: 'flex-end' }}>
                     <Avatar name={data.assignee.full_name} size="sm" />
                     {displayName(data.assignee)}
                   </span>
                 ) : (
-                  'Unassigned'
+                  t('Unassigned')
                 )}
               </MetaRow>
-              <MetaRow label="Component">{data.component ? data.component.name : '—'}</MetaRow>
-              <MetaRow label="Type">
+              <MetaRow label={t('Component')}>{data.component ? data.component.name : '—'}</MetaRow>
+              <MetaRow label={t('Type')}>
                 <TypeBadge type={data.type} />
               </MetaRow>
-              <MetaRow label="Created">{formatDateTime(data.created_at)}</MetaRow>
-              <MetaRow label="Updated">{formatDateTime(data.updated_at)}</MetaRow>
-              <MetaRow label="Due">
+              <MetaRow label={t('Created')}>{formatDateTime(data.created_at)}</MetaRow>
+              <MetaRow label={t('Updated')}>{formatDateTime(data.updated_at)}</MetaRow>
+              <MetaRow label={t('Due')}>
                 {data.due_date ? (
                   <span className={data.is_overdue ? 'badge badge--danger' : undefined}>
                     {formatDate(data.due_date)}
@@ -525,12 +527,12 @@ export function TicketDetailPage() {
                   '—'
                 )}
               </MetaRow>
-              <MetaRow label="Resolved">{data.resolved_at ? formatDateTime(data.resolved_at) : '—'}</MetaRow>
-              <MetaRow label="Closed">{data.closed_at ? formatDateTime(data.closed_at) : '—'}</MetaRow>
+              <MetaRow label={t('Resolved')}>{data.resolved_at ? formatDateTime(data.resolved_at) : '—'}</MetaRow>
+              <MetaRow label={t('Closed')}>{data.closed_at ? formatDateTime(data.closed_at) : '—'}</MetaRow>
             </div>
           </Card>
 
-          <Card title="Assignment" subtitle="Engineers and managers can be assigned work">
+          <Card title={t('Assignment')} subtitle={t('Engineers and managers can be assigned work')}>
             {members.isLoading ? (
               <LoadingState />
             ) : members.isError ? (
@@ -546,17 +548,17 @@ export function TicketDetailPage() {
                 />
                 <span className="field__hint">
                   {isAssignee
-                    ? 'You own this ticket.'
-                    : 'Changing the assignee uses the dedicated assignment endpoint.'}
+                    ? t('You own this ticket.')
+                    : t('Changing the assignee uses the dedicated assignment endpoint.')}
                 </span>
               </div>
             )}
           </Card>
 
-          <Card title="Project">
+          <Card title={t('Project')}>
             <div className="meta-list">
-              <MetaRow label="Key">{data.project.key}</MetaRow>
-              <MetaRow label="Name">
+              <MetaRow label={t('Key')}>{data.project.key}</MetaRow>
+              <MetaRow label={t('Name')}>
                 <Link to={`/projects/${data.project.id}`}>{data.project.name}</Link>
               </MetaRow>
             </div>
@@ -565,7 +567,7 @@ export function TicketDetailPage() {
               className="btn btn--ghost btn--sm btn--block"
               style={{ marginTop: 'var(--space-3)' }}
             >
-              All tickets in this project
+              {t('All tickets in this project')}
             </Link>
           </Card>
         </aside>
@@ -575,7 +577,7 @@ export function TicketDetailPage() {
       <Modal
         open={pendingTransition !== null}
         onClose={() => setPendingTransition(null)}
-        title={pendingTransition ? pendingTransition.label : 'Change status'}
+        title={pendingTransition ? t(pendingTransition.label) : t('Change status')}
         description={
           pendingTransition
             ? `${statusLabel(pendingTransition.from_status)} → ${statusLabel(pendingTransition.to_status)}`
@@ -584,7 +586,7 @@ export function TicketDetailPage() {
         footer={
           <>
             <Button variant="secondary" onClick={() => setPendingTransition(null)} disabled={transition.isPending}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button
               variant="primary"
@@ -598,7 +600,7 @@ export function TicketDetailPage() {
                 );
               }}
             >
-              Apply
+              {t('Apply')}
             </Button>
           </>
         }
@@ -607,24 +609,24 @@ export function TicketDetailPage() {
           {pendingTransition && pendingTransition.blocked_by.length > 0 ? (
             <p className="form-alert" role="alert">
               {pendingTransition.blocked_by
-                .map((reason) => BLOCKED_REASONS[reason] ?? reason.replace(/_/g, ' '))
+                .map((reason) => t(BLOCKED_REASONS[reason] ?? reason).replace(/_/g, ' '))
                 .join(', ')}
-              . Close this dialog, then use the Assignment panel.
+              {t('. Close this dialog, then use the Assignment panel.')}
             </p>
           ) : null}
           {pendingTransition?.requires_comment ? (
             <Textarea
-              label="Comment"
+              label={t('Comment')}
               required
-              hint="This transition requires an explanation; it is recorded in the ticket's history."
+              hint={t("This transition requires an explanation; it is recorded in the ticket's history.")}
               value={transitionComment}
               onChange={(event) => setTransitionComment(event.target.value)}
               rows={4}
             />
           ) : (
             <Textarea
-              label="Comment (optional)"
-              hint="Recorded in the ticket's history."
+              label={t('Comment (optional)')}
+              hint={t("Recorded in the ticket's history.")}
               value={transitionComment}
               onChange={(event) => setTransitionComment(event.target.value)}
               rows={3}
@@ -637,9 +639,9 @@ export function TicketDetailPage() {
       {/* ---- Confirm dialogs -------------------------------------------- */}
       <ConfirmDialog
         open={commentToDelete !== null}
-        title="Delete this comment?"
-        message="The comment is soft-deleted: it disappears from the thread but stays in the audit trail."
-        confirmLabel="Delete"
+        title={t('Delete this comment?')}
+        message={t('The comment is soft-deleted: it disappears from the thread but stays in the audit trail.')}
+        confirmLabel={t('Delete')}
         destructive
         loading={deleteComment.isPending}
         onConfirm={() => {
@@ -651,9 +653,9 @@ export function TicketDetailPage() {
 
       <ConfirmDialog
         open={attachmentToDelete !== null}
-        title="Delete this attachment?"
+        title={t('Delete this attachment?')}
         message={attachmentToDelete?.original_name}
-        confirmLabel="Delete"
+        confirmLabel={t('Delete')}
         destructive
         loading={removeAttachment.isPending}
         onConfirm={() => {
@@ -677,10 +679,10 @@ export function TicketDetailPage() {
           <div className="toast toast--error" role="alert">
             <span aria-hidden="true">!</span>
             <div className="toast__main">
-              <p className="toast__title">Download failed</p>
+              <p className="toast__title">{t('Download failed')}</p>
               <p className="toast__message">{downloadError}</p>
             </div>
-            <Button variant="ghost" size="sm" iconOnly aria-label="Dismiss" onClick={() => setDownloadError(null)}>
+            <Button variant="ghost" size="sm" iconOnly aria-label={t('Dismiss')} onClick={() => setDownloadError(null)}>
               ✕
             </Button>
           </div>
@@ -721,6 +723,7 @@ function EditTicketDialog({
   ticket: Ticket;
   componentOptions: Array<{ value: string; label: string }>;
 }) {
+  const { t } = useTranslation()
   const choices = useTicketChoices();
   const update = useUpdateTicket(ticket.id);
 
@@ -775,15 +778,15 @@ function EditTicketDialog({
       open={open}
       onClose={onClose}
       size="lg"
-      title="Edit ticket details"
-      description="Status and assignee are changed with their own controls, not here."
+      title={t('Edit ticket details')}
+      description={t('Status and assignee are changed with their own controls, not here.')}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={update.isPending}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button variant="primary" onClick={() => void onSubmit()} loading={update.isPending}>
-            Save changes
+            {t('Save changes')}
           </Button>
         </>
       }
@@ -791,32 +794,32 @@ function EditTicketDialog({
       <form className="stack" onSubmit={(event) => { event.preventDefault(); void onSubmit(); }} noValidate>
         <FormAlert error={update.isError ? update.error : null} />
 
-        <Input label="Title" required error={errors.title?.message} {...register('title')} />
-        <Textarea label="Description" required rows={6} error={errors.description?.message} {...register('description')} />
+        <Input label={t('Title')} required error={errors.title?.message} {...register('title')} />
+        <Textarea label={t('Description')} required rows={6} error={errors.description?.message} {...register('description')} />
 
         <div className="form-grid form-grid--2">
           <Select
-            label="Type"
-            options={(choices.data?.types ?? []).map((choice) => ({ value: choice.value, label: choice.label }))}
+            label={t('Type')}
+            options={(choices.data?.types ?? []).map((choice) => ({ value: choice.value, label: t(choice.label) }))}
             error={errors.type?.message}
             {...register('type')}
           />
           <Select
-            label="Priority"
-            options={(choices.data?.priorities ?? []).map((choice) => ({ value: choice.value, label: choice.label }))}
+            label={t('Priority')}
+            options={(choices.data?.priorities ?? []).map((choice) => ({ value: choice.value, label: t(choice.label) }))}
             error={errors.priority?.message}
             {...register('priority')}
           />
           <Select
-            label="Severity"
-            options={(choices.data?.severities ?? []).map((choice) => ({ value: choice.value, label: choice.label }))}
+            label={t('Severity')}
+            options={(choices.data?.severities ?? []).map((choice) => ({ value: choice.value, label: t(choice.label) }))}
             error={errors.severity?.message}
             {...register('severity')}
           />
-          <Input label="Due date" type="date" error={errors.due_date?.message} {...register('due_date')} />
+          <Input label={t('Due date')} type="date" error={errors.due_date?.message} {...register('due_date')} />
           <Select
-            label="Component"
-            options={[{ value: '', label: 'No component' }, ...componentOptions]}
+            label={t('Component')}
+            options={[{ value: '', label: t('No component') }, ...componentOptions]}
             error={errors.component?.message}
             {...register('component')}
           />
@@ -824,13 +827,13 @@ function EditTicketDialog({
 
         {pickerLabels.length > 0 ? (
           <div className="field">
-            <span className="field__label">Labels</span>
+            <span className="field__label">{t('Labels')}</span>
             <div className="chip-list">
               {pickerLabels.map((label) => (
                 <LabelBadge key={label.id} name={label.name} color={label.color} />
               ))}
             </div>
-            <Checkbox label="Keep these labels" {...register('keepLabels')} />
+            <Checkbox label={t('Keep these labels')} {...register('keepLabels')} />
           </div>
         ) : null}
       </form>

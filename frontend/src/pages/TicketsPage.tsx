@@ -7,6 +7,8 @@
  * (a naive client sort would put `CRITICAL` before `LOW` alphabetically and call it "most urgent").
  */
 
+import { useTranslation } from 'react-i18next'
+import { formatNumber } from '../lib/i18n'
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, PageHeader } from '../components/ui/Card';
@@ -18,13 +20,14 @@ import { AssigneeCell, DueDateCell, TicketBadges, TicketLinkCell } from '../comp
 import { useProjectMembers, useProjectComponents, useProjects } from '../features/projects/hooks';
 import { useTickets, useProjectLabels } from '../features/tickets/hooks';
 import { useTicketFilters } from '../hooks/useTicketFilters';
-import { formatRelative } from '../lib/format';
+import { formatRelative, typeLabel } from '../lib/format';
 import type { TicketListItem } from '../types/api';
 
 /** The page size the list requests. The API caps it at 100. */
 const PAGE_SIZE = 25;
 
 export function TicketsPage() {
+  const { t } = useTranslation()
   const filters = useTicketFilters();
   const projects = useProjects({ page_size: 100 });
 
@@ -57,10 +60,10 @@ export function TicketsPage() {
   const tickets = useTickets(params);
 
   const columns: Array<Column<TicketListItem>> = [
-    { key: 'key', header: 'Key', tight: true, render: (ticket) => <TicketLinkCell ticket={ticket} /> },
+    { key: 'key', header: t('Key'), tight: true, render: (ticket) => <TicketLinkCell ticket={ticket} /> },
     {
       key: 'project',
-      header: 'Project',
+      header: t('Project'),
       tight: true,
       render: (ticket) => (
         <Link to={`/projects/${ticket.project.id}`} title={ticket.project.name}>
@@ -70,7 +73,7 @@ export function TicketsPage() {
     },
     {
       key: 'badges',
-      header: 'State',
+      header: t('State'),
       tight: true,
       render: (ticket) => (
         <TicketBadges status={ticket.status} priority={ticket.priority} severity={ticket.severity} />
@@ -78,19 +81,19 @@ export function TicketsPage() {
     },
     {
       key: 'type',
-      header: 'Type',
+      header: t('Type'),
       tight: true,
       render: (ticket) => (
         <Link to={`/tickets?type=${ticket.type}`} className="cell-stack__secondary">
-          {ticket.type.replace(/_/g, ' ')}
+          {typeLabel(ticket.type)}
         </Link>
       ),
     },
-    { key: 'assignee', header: 'Assignee', render: (ticket) => <AssigneeCell ticket={ticket} /> },
-    { key: 'due_date', header: 'Due', tight: true, render: (ticket) => <DueDateCell ticket={ticket} /> },
+    { key: 'assignee', header: t('Assignee'), render: (ticket) => <AssigneeCell ticket={ticket} /> },
+    { key: 'due_date', header: t('Due'), tight: true, render: (ticket) => <DueDateCell ticket={ticket} /> },
     {
       key: 'updated_at',
-      header: 'Updated',
+      header: t('Updated'),
       tight: true,
       render: (ticket) => (
         <span className="cell-stack__secondary" title={ticket.updated_at}>
@@ -106,19 +109,19 @@ export function TicketsPage() {
   return (
     <>
       <PageHeader
-        title="Tickets"
+        title={t('Tickets')}
         subtitle={
           tickets.data
-            ? `${tickets.data.count} ticket(s) match the current filters.`
-            : 'Filter, sort and open any ticket you have access to.'
+            ? t('{{value}} ticket(s) match the current filters.', { value: formatNumber(tickets.data.count) })
+            : t('Filter, sort and open any ticket you have access to.')
         }
         actions={
           <>
             <Button variant="secondary" onClick={() => void tickets.refetch()} loading={tickets.isFetching}>
-              Refresh
+              {t('Refresh')}
             </Button>
             <Link to="/tickets/new" className="btn btn--primary">
-              New ticket
+              {t('New ticket')}
             </Link>
           </>
         }
@@ -128,7 +131,7 @@ export function TicketsPage() {
         <div className="toolbar">
           <div className="toolbar__field" style={{ flex: '0 1 220px' }}>
             <label className="field__label" htmlFor="ticket-project-filter">
-              Project
+              {t('Project')}
             </label>
             <select
               id="ticket-project-filter"
@@ -136,7 +139,7 @@ export function TicketsPage() {
               value={filters.project}
               onChange={(event) => filters.setFilter('project', event.target.value)}
             >
-              <option value="">All projects</option>
+              <option value="">{t('All projects')}</option>
               {projectOptions.map((project) => (
                 <option key={project.id} value={project.id}>
                   {project.key} — {project.name}
@@ -156,28 +159,28 @@ export function TicketsPage() {
         />
 
         {tickets.isLoading ? (
-          <LoadingState label="Loading tickets…" />
+          <LoadingState label={t('Loading tickets…')} />
         ) : tickets.isError ? (
           <ErrorState
-            title="Could not load tickets"
+            title={t('Could not load tickets')}
             error={tickets.error}
             onRetry={() => void tickets.refetch()}
           />
         ) : !hasRows ? (
           <EmptyState
-            title="No tickets match these filters"
+            title={t('No tickets match these filters')}
             message={
               filters.status.length > 0 || filters.search || filters.overdue || filters.unassigned
-                ? 'Try clearing a filter, or search for a different key.'
-                : 'Nothing has been reported yet. Create the first ticket to get started.'
+                ? t('Try clearing a filter, or search for a different key.')
+                : t('Nothing has been reported yet. Create the first ticket to get started.')
             }
             action={
               <>
                 <Button variant="secondary" onClick={filters.reset}>
-                  Clear filters
+                  {t('Clear filters')}
                 </Button>
                 <Link to="/tickets/new" className="btn btn--primary">
-                  New ticket
+                  {t('New ticket')}
                 </Link>
               </>
             }
@@ -207,7 +210,7 @@ export function TicketsPage() {
                   'created_at',
                 ],
               }}
-              caption="Tickets"
+              caption={t('Tickets')}
             />
             <Pagination
               page={tickets.data?.page ?? 1}

@@ -1,3 +1,4 @@
+import { messageText } from './i18n'
 /**
  * The single HTTP entry point for the whole application.
  *
@@ -125,9 +126,9 @@ export function isUnauthenticated(error: unknown): boolean {
 
 /** Turn any thrown value into a user-facing sentence. */
 export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) return error.detail || 'The request failed.'
-  if (error instanceof Error) return error.message
-  return 'Something went wrong.'
+  if (error instanceof ApiError) return messageText(error.detail || 'The request failed.')
+  if (error instanceof Error) return messageText(error.message)
+  return messageText('Something went wrong.')
 }
 
 const API_BASE = '/api/v1'

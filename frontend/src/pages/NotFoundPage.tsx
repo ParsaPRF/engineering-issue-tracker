@@ -5,25 +5,27 @@
  * than dumping them onto a blank page.
  */
 
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom';
 import { Card, PageHeader } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/States';
 
 export function NotFoundPage() {
+  const { t } = useTranslation()
   return (
     <>
-      <PageHeader title="Page not found" subtitle="That address does not exist in this application." />
+      <PageHeader title={t('Page not found')} subtitle={t('That address does not exist in this application.')} />
       <Card>
         <EmptyState
-          title="Nothing here"
-          message="Check the address, or use the navigation to find what you were looking for."
+          title={t('Nothing here')}
+          message={t('Check the address, or use the navigation to find what you were looking for.')}
           action={
             <>
               <Link to="/" className="btn btn--primary">
-                Go to the dashboard
+                {t('Go to the dashboard')}
               </Link>
               <Link to="/tickets" className="btn btn--secondary">
-                Browse tickets
+                {t('Browse tickets')}
               </Link>
             </>
           }

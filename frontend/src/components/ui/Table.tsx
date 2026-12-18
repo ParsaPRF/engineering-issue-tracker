@@ -7,6 +7,8 @@
  * backend knows how to rank `priority` semantically and the client does not.
  */
 
+import { useTranslation } from 'react-i18next'
+import { formatNumber } from '../../lib/i18n'
 import type { ReactNode } from 'react'
 import { Button } from './Button'
 
@@ -36,7 +38,12 @@ export interface TableProps<T> {
   caption?: string
 }
 
+function formatCell(value: ReactNode) {
+  return typeof value === 'number' ? formatNumber(value) : value
+}
+
 export function Table<T>({ columns, rows, rowKey, ordering, refreshing, caption }: TableProps<T>) {
+  const { t } = useTranslation()
   return (
     <div className="table-wrap" aria-busy={refreshing ? true : undefined}>
       <table className="table">
@@ -58,7 +65,7 @@ export function Table<T>({ columns, rows, rowKey, ordering, refreshing, caption 
                       type="button"
                       className="table__sort"
                       onClick={() => ordering.onChange(column.key)}
-                      aria-label={`Sort by ${typeof column.header === 'string' ? column.header : column.key}`}
+                      aria-label={t('Sort by {{value}}', { value: typeof column.header === 'string' ? column.header : column.key })}
                     >
                       {column.header}
                       <span
@@ -89,7 +96,7 @@ export function Table<T>({ columns, rows, rowKey, ordering, refreshing, caption 
                     .filter(Boolean)
                     .join(' ')}
                 >
-                  {column.render(row)}
+                  {formatCell(column.render(row))}
                 </td>
               ))}
             </tr>
@@ -115,15 +122,16 @@ export interface PaginationProps {
  * a filter matched 3 rows or 3000.
  */
 export function Pagination({ page, totalPages, count, pageSize, onPageChange }: PaginationProps) {
+  const { t } = useTranslation()
   if (count === 0) return null
   const first = (page - 1) * pageSize + 1
   const last = Math.min(page * pageSize, count)
   const safeTotalPages = Math.max(totalPages, 1)
 
   return (
-    <nav className="pagination" aria-label="Pagination">
+    <nav className="pagination" aria-label={t('Pagination')}>
       <span className="pagination__summary">
-        Showing {first}–{last} of {count}
+        {t('Showing')} {formatNumber(first)}–{formatNumber(last)} {t('of')} {formatNumber(count)}
       </span>
       <div className="pagination__controls">
         <Button
@@ -132,10 +140,10 @@ export function Pagination({ page, totalPages, count, pageSize, onPageChange }: 
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
         >
-          Previous
+          {t('Previous')}
         </Button>
         <span className="pagination__page">
-          Page {page} of {safeTotalPages}
+          {t('Page')} {formatNumber(page)} {t('of')} {formatNumber(safeTotalPages)}
         </span>
         <Button
           size="sm"
@@ -143,7 +151,7 @@ export function Pagination({ page, totalPages, count, pageSize, onPageChange }: 
           onClick={() => onPageChange(page + 1)}
           disabled={page >= safeTotalPages}
         >
-          Next
+          {t('Next')}
         </Button>
       </div>
     </nav>

@@ -1,3 +1,5 @@
+import { t } from 'i18next'
+import { locale } from './i18n'
 /**
  * Display formatting.
  *
@@ -90,38 +92,22 @@ const ROLE_LABELS: Record<string, string> = {
  */
 export function humanise(value: string | null | undefined): string {
   if (!value) return EMPTY
-  const known = STATUS_LABELS[value] ?? TYPE_LABELS[value] ?? ROLE_LABELS[value]
-  if (known) return known
-  return value
+  const known = STATUS_LABELS[value] ?? TYPE_LABELS[value] ?? ROLE_LABELS[value] ?? PRIORITY_LABELS[value] ?? SEVERITY_LABELS[value]
+  if (known) return t(known)
+  const label = value
     .toLowerCase()
     .split('_')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ')
+  return t(label)
 }
 
-export function statusLabel(value: string | null | undefined): string {
-  if (!value) return EMPTY
-  return STATUS_LABELS[value] ?? humanise(value)
-}
-
-export function typeLabel(value: string | null | undefined): string {
-  if (!value) return EMPTY
-  return TYPE_LABELS[value] ?? humanise(value)
-}
-
-export function priorityLabel(value: string | null | undefined): string {
-  if (!value) return EMPTY
-  return PRIORITY_LABELS[value] ?? humanise(value)
-}
-
-export function severityLabel(value: string | null | undefined): string {
-  if (!value) return EMPTY
-  return SEVERITY_LABELS[value] ?? humanise(value)
-}
-
-export function roleLabel(value: string | null | undefined): string {
-  if (!value) return EMPTY
-  return ROLE_LABELS[value] ?? humanise(value)
+export {
+  humanise as statusLabel,
+  humanise as typeLabel,
+  humanise as priorityLabel,
+  humanise as severityLabel,
+  humanise as roleLabel,
 }
 
 /** Semantic rank so a sort puts `CRITICAL` above `LOW`, unlike a string comparison. */
@@ -146,14 +132,14 @@ export function parseDate(value: string | null | undefined): Date | null {
 export function formatDate(value: string | null | undefined): string {
   const date = parseDate(value)
   if (!date) return EMPTY
-  return date.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })
+  return date.toLocaleDateString(locale(), { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 /** `12 Mar 2025, 14:05`. */
 export function formatDateTime(value: string | null | undefined): string {
   const date = parseDate(value)
   if (!date) return EMPTY
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString(locale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -173,7 +159,7 @@ export function formatRelative(value: string | null | undefined): string {
   const date = parseDate(value)
   if (!date) return EMPTY
   const seconds = Math.round((Date.now() - date.getTime()) / 1000)
-  if (seconds < 45) return 'just now'
+  if (seconds < 45) return t("just now")
 
   const units: Array<[Intl.RelativeTimeFormatUnit, number]> = [
     ['year', 60 * 60 * 24 * 365],
@@ -183,7 +169,7 @@ export function formatRelative(value: string | null | undefined): string {
     ['hour', 60 * 60],
     ['minute', 60],
   ]
-  const formatter = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
+  const formatter = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' })
   for (const [unit, secondsPerUnit] of units) {
     if (seconds >= secondsPerUnit) {
       return formatter.format(-Math.round(seconds / secondsPerUnit), unit)
@@ -236,7 +222,7 @@ export function auditActionLabel(action: string | null | undefined): string {
   const [subject, verb] = action.split('.')
   const subjectLabel = humanise(subject)
   const verbLabel = verb ? verb.replace(/_/g, ' ') : ''
-  return verbLabel ? `${subjectLabel} ${verbLabel}` : subjectLabel
+  return t(action, { defaultValue: verbLabel ? `${subjectLabel} ${verbLabel}` : subjectLabel })
 }
 
 /**

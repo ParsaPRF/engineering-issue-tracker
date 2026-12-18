@@ -1,3 +1,4 @@
+import { messageText } from '../../lib/i18n'
 /**
  * Notification hooks.
  *
@@ -6,6 +7,7 @@
  * 30 seconds for the next poll would make the UI look broken.
  */
 
+import { t } from 'i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, apiGet, apiPost, ensureCsrfCookie, type Paginated } from '../../lib/http'
 import { queryKeys } from '../../lib/queryClient'
@@ -65,14 +67,14 @@ export function useMarkAllNotificationsRead() {
     onSuccess: (result) => {
       invalidateInbox(queryClient)
       toast.success(
-        result.marked_read > 0 ? 'All caught up' : 'Nothing to mark',
-        result.marked_read > 0 ? `${result.marked_read} notification(s) marked as read.` : undefined,
+        result.marked_read > 0 ? t("All caught up") : t("Nothing to mark"),
+        result.marked_read > 0 ? t("{{value}} notification(s) marked as read.", { value: result.marked_read }) : undefined,
       )
     },
-    onError: (error) => toast.error('Could not mark notifications as read', detailOf(error)),
+    onError: (error) => toast.error(t("Could not mark notifications as read"), detailOf(error)),
   })
 }
 
 function detailOf(error: unknown): string {
-  return error instanceof ApiError ? error.detail : 'Please try again.'
+  return error instanceof ApiError ? messageText(error.detail) : t("Please try again.")
 }

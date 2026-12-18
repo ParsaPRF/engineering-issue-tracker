@@ -7,6 +7,8 @@
  * redirect, which is a phishing primitive.
  */
 
+import { DisplaySettings } from '../../components/DisplaySettings'
+import { useTranslation } from 'react-i18next'
 import { useEffect } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
@@ -25,6 +27,7 @@ const loginSchema = z.object({
 type LoginValues = z.infer<typeof loginSchema>
 
 export function LoginPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const login = useLogin()
@@ -53,13 +56,14 @@ export function LoginPage() {
   return (
     <div className="auth-layout">
       <div className="auth-card">
+        <DisplaySettings />
         <div className="auth-card__brand">
           <span className="sidebar__mark" aria-hidden="true">
             ET
           </span>
           <div>
             <p className="auth-card__title">Eng Tracker</p>
-            <p className="auth-card__subtitle">Engineering issue tracking</p>
+            <p className="auth-card__subtitle">{t('Engineering issue tracking')}</p>
           </div>
         </div>
 
@@ -71,7 +75,7 @@ export function LoginPage() {
           <FormAlert error={login.isError ? login.error : null} />
 
           <Input
-            label="Email"
+            label={t('Email')}
             type="email"
             autoComplete="username"
             autoFocus
@@ -80,7 +84,7 @@ export function LoginPage() {
             {...register('email')}
           />
           <Input
-            label="Password"
+            label={t('Password')}
             type="password"
             autoComplete="current-password"
             placeholder="••••••••"
@@ -89,12 +93,12 @@ export function LoginPage() {
           />
 
           <Button type="submit" variant="primary" size="lg" fullWidth loading={login.isPending}>
-            Sign in
+            {t('Sign in')}
           </Button>
         </form>
 
         <p className="auth-card__footer">
-          No account yet? <Link to="/register">Create one</Link>
+          {t('No account yet?')} <Link to="/register">{t('Create one')}</Link>
         </p>
       </div>
     </div>

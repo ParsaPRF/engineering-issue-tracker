@@ -11,6 +11,8 @@
  * 3. `AuthProvider` sits above the router so both public and protected routes can read the session.
  */
 
+import './lib/i18n'
+import '@fontsource-variable/vazirmatn'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClientProvider } from '@tanstack/react-query'

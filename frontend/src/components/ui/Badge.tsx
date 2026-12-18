@@ -11,6 +11,7 @@
  *  * falls back to a neutral chip for an enum value this build has never heard of.
  */
 
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import { priorityLabel, severityLabel, statusLabel, typeLabel } from '../../lib/format'
 
@@ -45,13 +46,14 @@ export function StatusBadge({ status, title }: { status: string; title?: string 
  * axes share the word `CRITICAL`.
  */
 export function PriorityBadge({ priority, title }: { priority: string; title?: string }) {
+  const { t } = useTranslation()
   return (
     <span
       className={`badge badge--mono chip--priority-${priority}`}
-      title={title ?? `Priority: ${priorityLabel(priority)}`}
+      title={title ?? t('Priority: {{value}}', { value: priorityLabel(priority) })}
     >
       <span className="badge__axis" aria-hidden="true">
-        P:
+        {t('P:')}
       </span>
       {priorityLabel(priority)}
     </span>
@@ -63,13 +65,14 @@ export function PriorityBadge({ priority, title }: { priority: string; title?: s
  * `S:` prefix and its own colour ramp.
  */
 export function SeverityBadge({ severity, title }: { severity: string; title?: string }) {
+  const { t } = useTranslation()
   return (
     <span
       className={`badge badge--mono chip--severity-${severity}`}
-      title={title ?? `Severity: ${severityLabel(severity)}`}
+      title={title ?? t('Severity: {{value}}', { value: severityLabel(severity) })}
     >
       <span className="badge__axis" aria-hidden="true">
-        S:
+        {t('S:')}
       </span>
       {severityLabel(severity)}
     </span>
@@ -107,7 +110,7 @@ export function LabelBadge({ name, color }: { name: string; color: string }) {
       className="badge"
       style={{
         background: `${color}1f`,
-        color: shadeForText(color),
+        color: `color-mix(in srgb, ${color} 38%, var(--color-text))`,
         borderColor: `${color}66`,
       }}
       title={name}
@@ -115,21 +118,4 @@ export function LabelBadge({ name, color }: { name: string; color: string }) {
       {name}
     </span>
   )
-}
-
-/**
- * Darken a stored label colour enough to be legible as text on its own 12%-opacity tint.
- *
- * Label colours are free-form hex from the backend, so this mixes toward black instead of trusting
- * the value to be contrast-safe.
- */
-function shadeForText(color: string): string {
-  const hex = color.replace('#', '')
-  if (hex.length !== 6) return 'var(--color-text-secondary)'
-  const red = Number.parseInt(hex.slice(0, 2), 16)
-  const green = Number.parseInt(hex.slice(2, 4), 16)
-  const blue = Number.parseInt(hex.slice(4, 6), 16)
-  if ([red, green, blue].some(Number.isNaN)) return 'var(--color-text-secondary)'
-  const mix = (channel: number) => Math.max(0, Math.round(channel * 0.55))
-  return `rgb(${mix(red)}, ${mix(green)}, ${mix(blue)})`
 }

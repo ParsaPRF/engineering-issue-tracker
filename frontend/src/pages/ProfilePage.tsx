@@ -10,6 +10,8 @@
  * a user cannot change their own login identifier or promote themselves.
  */
 
+import { useTranslation } from 'react-i18next'
+import { formatNumber } from '../lib/i18n'
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -38,6 +40,7 @@ const profileSchema = z.object({
 type ProfileValues = z.infer<typeof profileSchema>;
 
 export function ProfilePage() {
+  const { t } = useTranslation()
   const { user } = useAuthContext();
   const update = useUpdateMe();
 
@@ -63,7 +66,7 @@ export function ProfilePage() {
     if (update.isError) applyFieldErrors(update.error, setError);
   }, [update.isError, update.error, setError]);
 
-  if (!user) return <LoadingState label="Loading your profile…" />;
+  if (!user) return <LoadingState label={t('Loading your profile…')} />;
 
   const onSubmit = handleSubmit((values) => {
     update.mutate({
@@ -84,32 +87,32 @@ export function ProfilePage() {
   return (
     <>
       <PageHeader
-        title="Profile"
-        subtitle="Your account details and notification preferences."
+        title={t('Profile')}
+        subtitle={t('Your account details and notification preferences.')}
         actions={
           <Button variant="primary" loading={update.isPending} disabled={!isDirty} onClick={() => void onSubmit()}>
-            Save changes
+            {t('Save changes')}
           </Button>
         }
       />
 
       <div className="stack">
         <div className="grid grid--sidebar">
-          <Card title="Account">
+          <Card title={t('Account')}>
             <form className="stack" onSubmit={(event) => { event.preventDefault(); void onSubmit(); }} noValidate>
               <FormAlert error={update.isError ? update.error : null} />
 
               <Input
-                label="Full name"
+                label={t('Full name')}
                 required
                 error={errors.full_name?.message}
                 {...register('full_name')}
               />
 
               <div className="form-grid form-grid--2">
-                <Input label="Job title" error={errors.job_title?.message} {...register('job_title')} />
+                <Input label={t('Job title')} error={errors.job_title?.message} {...register('job_title')} />
                 <Input
-                  label="Phone"
+                  label={t('Phone')}
                   type="tel"
                   placeholder="+1 555 0100"
                   error={errors.phone?.message}
@@ -118,53 +121,52 @@ export function ProfilePage() {
               </div>
 
               <Input
-                label="Timezone"
-                hint={`IANA name, e.g. Europe/Berlin. Your browser reports ${browserTimezone}.`}
+                label={t('Timezone')}
+                hint={t('IANA name, e.g. Europe/Berlin. Your browser reports {{value}}.', { value: browserTimezone })}
                 error={errors.timezone?.message}
                 {...register('timezone')}
               />
 
               <div className="field">
-                <span className="field__label">Notifications</span>
+                <span className="field__label">{t('Notifications')}</span>
                 <div className="stack stack--tight">
-                  <Checkbox label="Email me when a ticket is assigned to me" {...register('notify_on_assignment')} />
-                  <Checkbox label="Email me when someone comments on my tickets" {...register('notify_on_comment')} />
-                  <Checkbox label="Email me when a ticket's status changes" {...register('notify_on_status_change')} />
+                  <Checkbox label={t('Email me when a ticket is assigned to me')} {...register('notify_on_assignment')} />
+                  <Checkbox label={t('Email me when someone comments on my tickets')} {...register('notify_on_comment')} />
+                  <Checkbox label={t("Email me when a ticket's status changes")} {...register('notify_on_status_change')} />
                 </div>
                 <span className="field__hint">
-                  In-app notifications are always recorded; these control the email copies.
+                  {t('In-app notifications are always recorded; these control the email copies.')}
                 </span>
               </div>
 
               <div className="form-actions">
                 <Button type="submit" variant="primary" loading={update.isPending} disabled={!isDirty}>
-                  Save changes
+                  {t('Save changes')}
                 </Button>
               </div>
             </form>
           </Card>
 
           <aside className="detail-aside">
-            <Card title="Identity">
+            <Card title={t('Identity')}>
               <div className="meta-list">
-                <MetaRow label="Email">{user.email}</MetaRow>
-                <MetaRow label="System role">
+                <MetaRow label={t('Email')}>{user.email}</MetaRow>
+                <MetaRow label={t('System role')}>
                   <RoleBadge role={user.system_role} label={roleLabel(user.system_role)} />
                 </MetaRow>
-                <MetaRow label="Status">
-                  {user.is_active ? <Badge tone="success">Active</Badge> : <Badge tone="outline">Inactive</Badge>}
+                <MetaRow label={t('Status')}>
+                  {user.is_active ? <Badge tone="success">{t('Active')}</Badge> : <Badge tone="outline">{t('Inactive')}</Badge>}
                 </MetaRow>
-                <MetaRow label="Joined">{formatDate(user.date_joined)}</MetaRow>
+                <MetaRow label={t('Joined')}>{formatDate(user.date_joined)}</MetaRow>
               </div>
               <p className="field__hint" style={{ marginTop: 'var(--space-3)' }}>
-                Email addresses and system roles are managed by an administrator; they cannot be changed
-                from here.
+                {t('Email addresses and system roles are managed by an administrator; they cannot be changed from here.')}
               </p>
             </Card>
 
-            <Card title="My projects" subtitle={`${user.memberships.length} membership(s)`}>
+            <Card title={t('My projects')} subtitle={t('{{value}} membership(s)', { value: formatNumber(user.memberships.length) })}>
               {user.memberships.length === 0 ? (
-                <p className="field__hint">You are not a member of any project yet.</p>
+                <p className="field__hint">{t('You are not a member of any project yet.')}</p>
               ) : (
                 <div className="meta-list">
                   {user.memberships.map((membership) => (
@@ -174,7 +176,7 @@ export function ProfilePage() {
                         <Badge tone={membership.role === 'MANAGER' ? 'accent' : 'neutral'}>
                           {roleLabel(membership.role)}
                         </Badge>
-                        {membership.is_active ? null : <Badge tone="outline">inactive</Badge>}
+                        {membership.is_active ? null : <Badge tone="outline">{t('inactive')}</Badge>}
                       </span>
                     </MetaRow>
                   ))}
@@ -210,6 +212,7 @@ type PasswordValues = z.infer<typeof passwordSchema>;
  * signed out of the tab they are working in. That is why the success path only clears the form.
  */
 function ChangePasswordCard() {
+  const { t } = useTranslation()
   const change = useChangePassword();
   const [done, setDone] = useState(false);
 
@@ -242,32 +245,32 @@ function ChangePasswordCard() {
     : null;
 
   return (
-    <Card title="Change password" subtitle="Changing your password signs out your other sessions.">
+    <Card title={t('Change password')} subtitle={t('Changing your password signs out your other sessions.')}>
       <form className="stack" onSubmit={(event) => { event.preventDefault(); void onSubmit(); }} noValidate>
         <FormAlert error={passwordError} />
         {done && !change.isError ? (
           <p className="form-alert" role="status" style={{ borderColor: 'var(--color-success-border)', background: 'var(--color-success-soft)', color: 'var(--green-700)' }}>
-            Password changed. Your other sessions have been signed out.
+            {t('Password changed. Your other sessions have been signed out.')}
           </p>
         ) : null}
 
         <div className="form-grid form-grid--2">
           <Input
-            label="Current password"
+            label={t('Current password')}
             type="password"
             autoComplete="current-password"
             error={errors.current_password?.message}
             {...register('current_password')}
           />
           <Input
-            label="New password"
+            label={t('New password')}
             type="password"
             autoComplete="new-password"
             error={errors.new_password?.message}
             {...register('new_password')}
           />
           <Input
-            label="Confirm new password"
+            label={t('Confirm new password')}
             type="password"
             autoComplete="new-password"
             error={errors.new_password_confirm?.message}
@@ -277,7 +280,7 @@ function ChangePasswordCard() {
 
         <div className="form-actions">
           <Button type="submit" variant="primary" loading={change.isPending}>
-            Change password
+            {t('Change password')}
           </Button>
         </div>
       </form>

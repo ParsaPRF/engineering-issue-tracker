@@ -8,6 +8,8 @@
  * blank the totals, so the sections are independent rather than one big `isLoading` gate.
  */
 
+import { useTranslation } from 'react-i18next'
+import { formatNumber } from '../lib/i18n'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PageHeader, Card, StatCard, CellStack } from '../components/ui/Card'
@@ -29,6 +31,7 @@ import { PRIORITY_ORDER, SEVERITY_ORDER, STATUS_BAR_ORDER, statusLabel } from '.
 import type { ProjectBreakdownRow } from '../types/api'
 
 export function DashboardPage() {
+  const { t } = useTranslation()
   const { user } = useAuthContext()
   const [projectIds, setProjectIds] = useState<string[]>([])
 
@@ -45,7 +48,7 @@ export function DashboardPage() {
   const projectColumns: Array<Column<ProjectBreakdownRow>> = [
     {
       key: 'project',
-      header: 'Project',
+      header: t('Project'),
       render: (row) => (
         <CellStack
           primary={<Link to={`/projects/${row.project_id}`}>{row.project_key}</Link>}
@@ -53,8 +56,8 @@ export function DashboardPage() {
         />
       ),
     },
-    { key: 'total', header: 'Tickets', align: 'right', tight: true, render: (row) => row.total_tickets },
-    { key: 'open', header: 'Open', align: 'right', tight: true, render: (row) => row.open_tickets },
+    { key: 'total', header: t('Tickets'), align: 'right', tight: true, render: (row) => row.total_tickets },
+    { key: 'open', header: t('Open'), align: 'right', tight: true, render: (row) => row.open_tickets },
     {
       key: 'link',
       header: '',
@@ -62,7 +65,7 @@ export function DashboardPage() {
       tight: true,
       render: (row) => (
         <Link to={`/tickets?project=${row.project_id}`} className="btn btn--ghost btn--sm">
-          View tickets
+          {t('View tickets')}
         </Link>
       ),
     },
@@ -71,15 +74,15 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader
-        title={`Welcome back${user ? `, ${user.full_name.split(' ')[0]}` : ''}`}
-        subtitle="Ticket health across the projects you belong to."
+        title={user ? t('Welcome back, {{name}}', { name: user.full_name.split(' ')[0] }) : t('Welcome back')}
+        subtitle={t('Ticket health across the projects you belong to.')}
         actions={
           <>
             <Button variant="secondary" onClick={() => void dashboard.refetch()}>
-              Refresh
+              {t('Refresh')}
             </Button>
             <Link to="/tickets/new" className="btn btn--primary">
-              New ticket
+              {t('New ticket')}
             </Link>
           </>
         }
@@ -88,11 +91,11 @@ export function DashboardPage() {
       {options.data && options.data.results.length > 1 ? (
         <div style={{ marginBottom: 'var(--space-4)', maxWidth: 340 }}>
           <MultiSelect
-            label="Filter by project"
+            label={t('Filter by project')}
             options={projectFilterOptions}
             values={projectIds}
             onChange={setProjectIds}
-            placeholder="All visible projects"
+            placeholder={t('All visible projects')}
           />
         </div>
       ) : null}
@@ -100,11 +103,11 @@ export function DashboardPage() {
       <div className="stack">
         {/* ---- Totals ---------------------------------------------------- */}
         {dashboard.isLoading ? (
-          <LoadingState label="Loading ticket totals…" />
+          <LoadingState label={t('Loading ticket totals…')} />
         ) : dashboard.isError ? (
           <Card>
             <ErrorState
-              title="Could not load the dashboard"
+              title={t('Could not load the dashboard')}
               error={dashboard.error}
               onRetry={() => void dashboard.refetch()}
             />
@@ -112,27 +115,27 @@ export function DashboardPage() {
         ) : dashboard.data ? (
           <div className="stat-grid">
             <StatCard
-              label="Total tickets"
+              label={t('Total tickets')}
               value={dashboard.data.totals.total_tickets}
-              meta={`${dashboard.data.project_count} project(s) visible`}
+              meta={t('{{value}} project(s) visible', { value: formatNumber(dashboard.data.project_count) })}
               accent="accent"
             />
             <StatCard
-              label="Open"
+              label={t('Open')}
               value={dashboard.data.totals.open_tickets}
-              meta={`${dashboard.data.totals.unassigned_tickets} unassigned`}
+              meta={t('{{value}} unassigned', { value: formatNumber(dashboard.data.totals.unassigned_tickets) })}
               accent="warning"
             />
             <StatCard
-              label="Resolved"
+              label={t('Resolved')}
               value={dashboard.data.totals.resolved_tickets}
-              meta={`${dashboard.data.totals.closed_tickets} closed`}
+              meta={t('{{value}} closed', { value: formatNumber(dashboard.data.totals.closed_tickets) })}
               accent="success"
             />
             <StatCard
-              label="Blocked"
+              label={t('Blocked')}
               value={dashboard.data.totals.blocked_tickets}
-              meta="Needs attention"
+              meta={t('Needs attention')}
               accent="danger"
             />
           </div>
@@ -141,23 +144,23 @@ export function DashboardPage() {
         {/* ---- Breakdowns ------------------------------------------------ */}
         {dashboard.data ? (
           <div className="grid grid--3">
-            <Card title="By priority" subtitle="How soon the work is needed">
+            <Card title={t('By priority')} subtitle={t('How soon the work is needed')}>
               <BreakdownBars
-                title="Tickets by priority"
+                title={t('Tickets by priority')}
                 data={dashboard.data.by_priority}
                 order={[...PRIORITY_ORDER]}
                 toneByValue={PRIORITY_BAR_TONES}
               />
             </Card>
-            <Card title="By severity" subtitle="How serious the technical impact is">
+            <Card title={t('By severity')} subtitle={t('How serious the technical impact is')}>
               <BreakdownBars
-                title="Tickets by severity"
+                title={t('Tickets by severity')}
                 data={dashboard.data.by_severity}
                 order={[...SEVERITY_ORDER]}
                 toneByValue={SEVERITY_BAR_TONES}
               />
             </Card>
-            <Card title="By status" subtitle={`${dashboard.data.totals.total_tickets} ticket(s) in scope`}>
+            <Card title={t('By status')} subtitle={t('{{value}} ticket(s) in scope', { value: formatNumber(dashboard.data.totals.total_tickets) })}>
               <StatusDistribution data={dashboard.data.by_status} order={STATUS_BAR_ORDER} />
             </Card>
           </div>
@@ -167,12 +170,12 @@ export function DashboardPage() {
         <div className="grid grid--sidebar">
           <div className="stack">
             <Card
-              title="Tickets by project"
-              subtitle="Where the work currently sits"
+              title={t('Tickets by project')}
+              subtitle={t('Where the work currently sits')}
               flush
               actions={
                 <Link to="/projects" className="btn btn--ghost btn--sm">
-                  All projects
+                  {t('All projects')}
                 </Link>
               }
             >
@@ -183,11 +186,11 @@ export function DashboardPage() {
               ) : (dashboard.data?.by_project.length ?? 0) === 0 ? (
                 <EmptyState
                   inline
-                  title="No tickets yet"
-                  message="Projects appear here as soon as they contain tickets. Create one to get started."
+                  title={t('No tickets yet')}
+                  message={t('Projects appear here as soon as they contain tickets. Create one to get started.')}
                   action={
                     <Link to="/tickets/new" className="btn btn--primary btn--sm">
-                      New ticket
+                      {t('New ticket')}
                     </Link>
                   }
                 />
@@ -196,14 +199,14 @@ export function DashboardPage() {
                   columns={projectColumns}
                   rows={dashboard.data?.by_project ?? []}
                   rowKey={(row) => row.project_id}
-                  caption="Ticket counts per project"
+                  caption={t('Ticket counts per project')}
                 />
               )}
             </Card>
 
             <Card
-              title="Recent activity"
-              subtitle="Audit events from projects you belong to"
+              title={t('Recent activity')}
+              subtitle={t('Audit events from projects you belong to')}
               flush
             >
               {activity.isLoading ? (
@@ -213,8 +216,8 @@ export function DashboardPage() {
               ) : (activity.data?.results.length ?? 0) === 0 ? (
                 <EmptyState
                   inline
-                  title="No activity recorded"
-                  message="Ticket changes, comments and status moves will show up here."
+                  title={t('No activity recorded')}
+                  message={t('Ticket changes, comments and status moves will show up here.')}
                 />
               ) : (
                 <ActivityFeed events={activity.data?.results ?? []} />
@@ -223,7 +226,7 @@ export function DashboardPage() {
           </div>
 
           <aside className="detail-aside detail-aside--sticky">
-            <Card title="My workload" subtitle="Assigned to you">
+            <Card title={t('My workload')} subtitle={t('Assigned to you')}>
               {workload.isLoading ? (
                 <LoadingState />
               ) : workload.isError ? (
@@ -231,40 +234,40 @@ export function DashboardPage() {
               ) : workload.data ? (
                 <div className="stack">
                   <div className="stat-grid" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                    <StatCard label="Open" value={workload.data.open_tickets} />
-                    <StatCard label="Total" value={workload.data.total_tickets} />
+                    <StatCard label={t('Open')} value={workload.data.open_tickets} />
+                    <StatCard label={t('Total')} value={workload.data.total_tickets} />
                   </div>
                   <BreakdownBars
-                    title="My tickets by status"
+                    title={t('My tickets by status')}
                     data={workload.data.by_status}
                     order={STATUS_BAR_ORDER}
                     toneByValue={STATUS_BAR_TONES}
                   />
                   <Link to="/my-assignments" className="btn btn--secondary btn--sm btn--block">
-                    Open my assignments
+                    {t('Open my assignments')}
                   </Link>
                 </div>
               ) : null}
             </Card>
 
-            <Card title="Quick links">
+            <Card title={t('Quick links')}>
               <div className="stack stack--tight">
                 <Link to="/tickets?open_only=true&ordering=-priority" className="btn btn--ghost btn--sm btn--block">
-                  Highest-priority open tickets
+                  {t('Highest-priority open tickets')}
                 </Link>
                 <Link to="/tickets?overdue=true" className="btn btn--ghost btn--sm btn--block">
-                  Overdue tickets
+                  {t('Overdue tickets')}
                 </Link>
                 <Link to="/tickets?unassigned=true&open_only=true" className="btn btn--ghost btn--sm btn--block">
-                  Unassigned open tickets
+                  {t('Unassigned open tickets')}
                 </Link>
                 <Link to="/reports" className="btn btn--ghost btn--sm btn--block">
-                  Team workload report
+                  {t('Team workload report')}
                 </Link>
               </div>
             </Card>
 
-            <Card title="Statuses" subtitle="The lifecycle this tracker uses">
+            <Card title={t('Statuses')} subtitle={t('The lifecycle this tracker uses')}>
               <ul className="stack stack--tight">
                 {STATUS_BAR_ORDER.map((status) => (
                   <li key={status} className="row row--between">

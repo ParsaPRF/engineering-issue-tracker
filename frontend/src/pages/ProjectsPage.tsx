@@ -6,6 +6,8 @@
  * they cannot act on. That gate is presentation; the endpoint is the authority.
  */
 
+import { useTranslation } from 'react-i18next'
+import { formatNumber } from '../lib/i18n'
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -42,6 +44,7 @@ const createSchema = z.object({
 type CreateValues = z.infer<typeof createSchema>;
 
 export function ProjectsPage() {
+  const { t } = useTranslation()
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
@@ -71,7 +74,7 @@ export function ProjectsPage() {
   const columns: Array<Column<Project>> = [
     {
       key: 'project',
-      header: 'Project',
+      header: t('Project'),
       render: (project) => (
         <CellStack
           primary={<Link to={`/projects/${project.id}`}>{project.key}</Link>}
@@ -86,39 +89,39 @@ export function ProjectsPage() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('Status'),
       tight: true,
       render: (project) =>
         project.status === 'ARCHIVED' ? (
-          <Badge tone="outline">Archived</Badge>
+          <Badge tone="outline">{t('Archived')}</Badge>
         ) : (
-          <Badge tone="success">Active</Badge>
+          <Badge tone="success">{t('Active')}</Badge>
         ),
     },
     {
       key: 'owner',
-      header: 'Owner',
+      header: t('Owner'),
       render: (project) => project.owner?.full_name ?? '—',
     },
     {
       key: 'members',
-      header: 'Members',
+      header: t('Members'),
       align: 'right',
       tight: true,
       render: (project) => project.member_count ?? 0,
     },
     {
       key: 'tickets',
-      header: 'Tickets',
+      header: t('Tickets'),
       align: 'right',
       tight: true,
       render: (project) => (
-        <CellStack primary={project.ticket_count ?? 0} secondary={`${project.open_ticket_count ?? 0} open`} />
+        <CellStack primary={formatNumber(project.ticket_count ?? 0)} secondary={t('{{value}} open', { value: formatNumber(project.open_ticket_count ?? 0) })} />
       ),
     },
     {
       key: 'created',
-      header: 'Created',
+      header: t('Created'),
       tight: true,
       render: (project) => <span className="cell-stack__secondary">{formatDate(project.created_at)}</span>,
     },
@@ -127,20 +130,20 @@ export function ProjectsPage() {
   return (
     <>
       <PageHeader
-        title="Projects"
+        title={t('Projects')}
         subtitle={
           projects.data
-            ? `${projects.data.count} project(s) visible to you.`
-            : 'Every project you are a member of, plus archived ones.'
+            ? t('{{value}} project(s) visible to you.', { value: formatNumber(projects.data.count) })
+            : t('Every project you are a member of, plus archived ones.')
         }
         actions={
           <>
             <Button variant="secondary" onClick={() => void projects.refetch()} loading={projects.isFetching}>
-              Refresh
+              {t('Refresh')}
             </Button>
             <ManagerOnly>
               <Button variant="primary" onClick={() => setCreateOpen(true)}>
-                New project
+                {t('New project')}
               </Button>
             </ManagerOnly>
           </>
@@ -149,19 +152,19 @@ export function ProjectsPage() {
 
       <div className="stack">
         <div className="stat-grid">
-          <StatCard label="Projects on this page" value={rows.length} meta={`${projects.data?.count ?? 0} total`} accent="accent" />
-          <StatCard label="Members" value={counts.members} meta="Across the projects shown" />
-          <StatCard label="Open tickets" value={counts.open} meta="Currently in progress or waiting" accent="warning" />
-          <StatCard label="Tickets" value={counts.tickets} meta="All statuses" accent="success" />
+          <StatCard label={t('Projects on this page')} value={rows.length} meta={t('{{value}} total', { value: formatNumber(projects.data?.count ?? 0) })} accent="accent" />
+          <StatCard label={t('Members')} value={counts.members} meta={t('Across the projects shown')} />
+          <StatCard label={t('Open tickets')} value={counts.open} meta={t('Currently in progress or waiting')} accent="warning" />
+          <StatCard label={t('Tickets')} value={counts.tickets} meta={t('All statuses')} accent="success" />
         </div>
 
         <Card flush>
           <form className="toolbar" onSubmit={(event) => event.preventDefault()}>
             <div className="toolbar__field toolbar__search">
               <Input
-                label="Search"
+                label={t('Search')}
                 type="search"
-                placeholder="Name, key or description…"
+                placeholder={t('Name, key or description…')}
                 value={search}
                 onChange={(event) => {
                   setSearch(event.target.value);
@@ -171,7 +174,7 @@ export function ProjectsPage() {
             </div>
             <div className="toolbar__field">
               <label className="field__label" htmlFor="project-status-filter">
-                Status
+                {t('Status')}
               </label>
               <select
                 id="project-status-filter"
@@ -182,28 +185,28 @@ export function ProjectsPage() {
                   setPage(1);
                 }}
               >
-                <option value="">All statuses</option>
-                <option value="ACTIVE">Active</option>
-                <option value="ARCHIVED">Archived</option>
+                <option value="">{t('All statuses')}</option>
+                <option value="ACTIVE">{t('Active')}</option>
+                <option value="ARCHIVED">{t('Archived')}</option>
               </select>
             </div>
           </form>
 
           {projects.isLoading ? (
-            <LoadingState label="Loading projects…" />
+            <LoadingState label={t('Loading projects…')} />
           ) : projects.isError ? (
             <ErrorState
-              title="Could not load projects"
+              title={t('Could not load projects')}
               error={projects.error}
               onRetry={() => void projects.refetch()}
             />
           ) : rows.length === 0 ? (
             <EmptyState
-              title={search || status ? 'No projects match these filters' : 'No projects yet'}
+              title={search || status ? t('No projects match these filters') : t('No projects yet')}
               message={
                 search || status
-                  ? 'Try a different search term or clear the status filter.'
-                  : 'You are not a member of any project. A project manager or administrator can add you.'
+                  ? t('Try a different search term or clear the status filter.')
+                  : t('You are not a member of any project. A project manager or administrator can add you.')
               }
               action={
                 search || status ? (
@@ -215,12 +218,12 @@ export function ProjectsPage() {
                       setPage(1);
                     }}
                   >
-                    Clear filters
+                    {t('Clear filters')}
                   </Button>
                 ) : (
                   <ManagerOnly>
                     <Button variant="primary" onClick={() => setCreateOpen(true)}>
-                      New project
+                      {t('New project')}
                     </Button>
                   </ManagerOnly>
                 )
@@ -233,7 +236,7 @@ export function ProjectsPage() {
                 rows={rows}
                 rowKey={(project) => project.id}
                 refreshing={projects.isFetching}
-                caption="Projects"
+                caption={t('Projects')}
               />
               <Pagination
                 page={projects.data?.page ?? 1}
@@ -259,6 +262,7 @@ function trim(value: string, length: number): string {
 }
 
 function CreateProjectDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useTranslation()
   const create = useCreateProject();
   const {
     register,
@@ -297,15 +301,15 @@ function CreateProjectDialog({ open, onClose }: { open: boolean; onClose: () => 
     <Modal
       open={open}
       onClose={onClose}
-      title="New project"
-      description="The key prefixes every ticket in this project (ENG → ENG-1042) and cannot change later."
+      title={t('New project')}
+      description={t('The key prefixes every ticket in this project (ENG → ENG-1042) and cannot change later.')}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={create.isPending}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button variant="primary" onClick={() => void onSubmit()} loading={create.isPending}>
-            Create project
+            {t('Create project')}
           </Button>
         </>
       }
@@ -313,19 +317,19 @@ function CreateProjectDialog({ open, onClose }: { open: boolean; onClose: () => 
       <form className="stack" onSubmit={(event) => { event.preventDefault(); void onSubmit(); }} noValidate>
         <FormAlert error={create.isError ? create.error : null} />
         <Input
-          label="Key"
+          label={t('Key')}
           required
           placeholder="ENG"
           maxLength={10}
-          hint="2–10 letters or digits, starting with a letter."
+          hint={t('2–10 letters or digits, starting with a letter.')}
           error={errors.key?.message}
           {...register('key')}
         />
-        <Input label="Name" required placeholder="Engineering Platform" error={errors.name?.message} {...register('name')} />
+        <Input label={t('Name')} required placeholder={t('Engineering Platform')} error={errors.name?.message} {...register('name')} />
         <Textarea
-          label="Description"
+          label={t('Description')}
           rows={4}
-          placeholder="What this project covers."
+          placeholder={t('What this project covers.')}
           error={errors.description?.message}
           {...register('description')}
         />

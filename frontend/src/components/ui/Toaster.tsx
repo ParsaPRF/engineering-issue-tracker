@@ -5,6 +5,7 @@
  * in the app renders a toast, so there is exactly one place where they can appear.
  */
 
+import { useTranslation } from 'react-i18next'
 import { useToast, type Toast } from '../toast/ToastProvider'
 import { Button } from './Button'
 
@@ -15,12 +16,13 @@ const ICONS: Record<Toast['tone'], string> = {
 }
 
 export function Toaster() {
+  const { t } = useTranslation()
   const { toasts, dismiss } = useToast()
 
   if (toasts.length === 0) return null
 
   return (
-    <div className="toaster" role="region" aria-label="Notifications">
+    <div className="toaster" role="region" aria-label={t('Notifications')}>
       {toasts.map((toast) => (
         <div
           key={toast.id}
@@ -36,7 +38,7 @@ export function Toaster() {
             variant="ghost"
             size="sm"
             iconOnly
-            aria-label="Dismiss notification"
+            aria-label={t('Dismiss notification')}
             onClick={() => dismiss(toast.id)}
           >
             ✕

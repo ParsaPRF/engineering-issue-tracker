@@ -8,6 +8,8 @@
  * as a toast.
  */
 
+import { useTranslation } from 'react-i18next'
+import { messageText } from '../../lib/i18n'
 import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import type { ApiError } from '../../lib/http'
 
@@ -21,6 +23,7 @@ interface FieldShellProps {
 }
 
 function FieldShell({ id, label, hint, error, required, children }: FieldShellProps) {
+  useTranslation()
   return (
     <div className={`field${error ? ' field--invalid' : ''}`}>
       {/* An empty-string label means "this select is labelled elsewhere"; render nothing rather
@@ -34,7 +37,7 @@ function FieldShell({ id, label, hint, error, required, children }: FieldShellPr
       {children}
       {error ? (
         <span className="field__error" role="alert">
-          {error}
+          {messageText(error)}
         </span>
       ) : hint ? (
         <span className="field__hint">{hint}</span>
@@ -84,6 +87,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   return (
     <FieldShell id={textareaId} label={label} hint={hint} error={error} required={required}>
       <textarea
+        dir="auto"
         ref={ref}
         id={textareaId}
         className="textarea"

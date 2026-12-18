@@ -7,6 +7,8 @@
  * user can see the filter is active without reopening it.
  */
 
+import { useTranslation } from 'react-i18next'
+import { formatNumber } from '../../lib/i18n'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { SelectOption } from './Field'
 
@@ -25,9 +27,10 @@ export function MultiSelect({
   options,
   values,
   onChange,
-  placeholder = 'Any',
+  placeholder,
   disabled = false,
 }: MultiSelectProps) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const panelId = useId()
@@ -54,10 +57,10 @@ export function MultiSelect({
 
   const summary =
     values.length === 0
-      ? placeholder
+      ? (placeholder ?? t('Any'))
       : values.length === 1
         ? (options.find((option) => option.value === values[0])?.label ?? values[0])
-        : `${values.length} selected`
+        : t('{{value}} selected', { value: formatNumber(values.length) })
 
   return (
     <div className="field" ref={containerRef}>
@@ -83,7 +86,7 @@ export function MultiSelect({
           <div className="multiselect__panel" id={panelId} role="listbox" aria-multiselectable="true">
             {options.length === 0 ? (
               <p className="field__hint" style={{ padding: 'var(--space-2)' }}>
-                No options available.
+                {t('No options available.')}
               </p>
             ) : (
               options.map((option) => (
@@ -104,7 +107,7 @@ export function MultiSelect({
                 onClick={() => onChange([])}
                 style={{ color: 'var(--color-accent)' }}
               >
-                Clear selection
+                {t('Clear selection')}
               </button>
             ) : null}
           </div>

@@ -10,6 +10,8 @@
  *   ticket list cannot drift apart.
  */
 
+import { useTranslation } from 'react-i18next'
+import { formatNumber } from '../lib/i18n'
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -49,6 +51,7 @@ import type { Component, ProjectMembership, ProjectRole, TicketListItem } from '
 type TabId = 'tickets' | 'members' | 'components';
 
 export function ProjectDetailPage() {
+  const { t } = useTranslation()
   const { projectId } = useParams<{ projectId: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuthContext();
@@ -63,12 +66,12 @@ export function ProjectDetailPage() {
 
   const manage = canManageProject(user, projectRole) || project.data?.owner?.id === user?.id;
 
-  if (project.isLoading) return <LoadingState label="Loading project…" />;
+  if (project.isLoading) return <LoadingState label={t('Loading project…')} />;
 
   if (project.isError) {
     return (
       <Card>
-        <ErrorState title="Could not load this project" error={project.error} onRetry={() => void project.refetch()} />
+        <ErrorState title={t('Could not load this project')} error={project.error} onRetry={() => void project.refetch()} />
       </Card>
     );
   }
@@ -77,11 +80,11 @@ export function ProjectDetailPage() {
     return (
       <Card>
         <EmptyState
-          title="Project not found"
-          message="It may not exist, or you may not be a member of it."
+          title={t('Project not found')}
+          message={t('It may not exist, or you may not be a member of it.')}
           action={
             <Link to="/projects" className="btn btn--secondary">
-              Back to projects
+              {t('Back to projects')}
             </Link>
           }
         />
@@ -94,33 +97,33 @@ export function ProjectDetailPage() {
   return (
     <>
       <PageHeader
-        breadcrumbs={[{ label: 'Projects', to: '/projects' }, { label: data.key }]}
+        breadcrumbs={[{ label: t('Projects'), to: '/projects' }, { label: data.key }]}
         title={data.name}
         subtitle={
           <span className="row">
             <span className="badge badge--mono badge--outline">{data.key}</span>
             {data.status === 'ARCHIVED' ? (
-              <Badge tone="outline">Archived</Badge>
+              <Badge tone="outline">{t('Archived')}</Badge>
             ) : (
-              <Badge tone="success">Active</Badge>
+              <Badge tone="success">{t('Active')}</Badge>
             )}
             <span>
-              Owner: {data.owner?.full_name ?? '—'}
-              {projectRole ? ` · you are ${roleLabel(projectRole)}` : ''}
+              {t('Owner:')} {data.owner?.full_name ?? '—'}
+              {projectRole ? t(' · you are {{value}}', { value: roleLabel(projectRole) }) : ''}
             </span>
           </span>
         }
         actions={
           <>
             <Button variant="secondary" onClick={() => void project.refetch()} loading={project.isFetching}>
-              Refresh
+              {t('Refresh')}
             </Button>
             {manage ? <EditProjectButton name={data.name} description={data.description} projectId={data.id} /> : null}
             {manage ? (
               <ArchiveProjectButton projectId={data.id} archived={data.status === 'ARCHIVED'} />
             ) : null}
             <Link to={`/tickets/new?project=${data.id}`} className="btn btn--primary">
-              New ticket
+              {t('New ticket')}
             </Link>
           </>
         }
@@ -131,35 +134,35 @@ export function ProjectDetailPage() {
 
         <div className="stat-grid">
           <StatCard
-            label="Total tickets"
+            label={t('Total tickets')}
             value={stats.data?.total_tickets ?? '—'}
-            meta="All statuses"
+            meta={t('All statuses')}
             accent="accent"
           />
-          <StatCard label="Open" value={stats.data?.open_tickets ?? '—'} meta="Work in flight" accent="warning" />
+          <StatCard label={t('Open')} value={stats.data?.open_tickets ?? '—'} meta={t('Work in flight')} accent="warning" />
           <StatCard
-            label="Resolved"
+            label={t('Resolved')}
             value={stats.data?.resolved_tickets ?? '—'}
-            meta={`${stats.data?.closed_tickets ?? '—'} closed`}
+            meta={t('{{value}} closed', { value: stats.data?.closed_tickets ?? '—' })}
             accent="success"
           />
           <StatCard
-            label="Blocked"
+            label={t('Blocked')}
             value={stats.data?.blocked_tickets ?? '—'}
-            meta={`${stats.data?.unassigned_tickets ?? '—'} unassigned open`}
+            meta={t('{{value}} unassigned open', { value: stats.data?.unassigned_tickets ?? '—' })}
             accent="danger"
           />
-          <StatCard label="Members" value={data.member_count ?? '—'} meta="Active memberships" />
-          <StatCard label="Components" value={componentCount} meta="Structure of the project" />
+          <StatCard label={t('Members')} value={data.member_count ?? '—'} meta={t('Active memberships')} />
+          <StatCard label={t('Components')} value={componentCount} meta={t('Structure of the project')} />
         </div>
 
         <div className="grid grid--2">
-          <Card title="By priority">
+          <Card title={t('By priority')}>
             {stats.isLoading ? (
               <LoadingState />
             ) : stats.data ? (
               <BreakdownBars
-                title="Tickets by priority"
+                title={t('Tickets by priority')}
                 data={stats.data.by_priority}
                 order={[...PRIORITY_ORDER]}
                 toneByValue={PRIORITY_BAR_TONES}
@@ -168,12 +171,12 @@ export function ProjectDetailPage() {
               <ErrorState inline error={stats.error} onRetry={() => void stats.refetch()} />
             )}
           </Card>
-          <Card title="By status">
+          <Card title={t('By status')}>
             {stats.isLoading ? (
               <LoadingState />
             ) : stats.data ? (
               <BreakdownBars
-                title="Tickets by status"
+                title={t('Tickets by status')}
                 data={stats.data.by_status}
                 order={STATUS_BAR_ORDER}
                 toneByValue={STATUS_BAR_TONES}
@@ -189,9 +192,9 @@ export function ProjectDetailPage() {
           title={
             <Tabs
               tabs={[
-                { id: 'tickets', label: 'Tickets', count: stats.data?.total_tickets },
-                { id: 'members', label: 'Members', count: data.member_count ?? undefined },
-                { id: 'components', label: 'Components' },
+                { id: 'tickets', label: t('Tickets'), count: stats.data?.total_tickets },
+                { id: 'members', label: t('Members'), count: data.member_count ?? undefined },
+                { id: 'components', label: t('Components') },
               ]}
               active={tab}
               onChange={(id) => {
@@ -218,6 +221,7 @@ export function ProjectDetailPage() {
    ========================================================================== */
 
 function ProjectTicketsTab({ projectId }: { projectId: string }) {
+  const { t } = useTranslation()
   // The project is locked: this tab is scoped to it, and changing it here would be a navigation.
   const filters = useTicketFilters(projectId);
   const params = useMemo(
@@ -247,10 +251,10 @@ function ProjectTicketsTab({ projectId }: { projectId: string }) {
   const labels = useProjectLabels(projectId);
 
   const columns: Array<Column<TicketListItem>> = [
-    { key: 'key', header: 'Key', render: (ticket) => <TicketLinkCell ticket={ticket} /> },
+    { key: 'key', header: t('Key'), render: (ticket) => <TicketLinkCell ticket={ticket} /> },
     {
       key: 'state',
-      header: 'State',
+      header: t('State'),
       tight: true,
       render: (ticket) => (
         <span className="row" style={{ gap: 'var(--space-1)' }}>
@@ -262,13 +266,13 @@ function ProjectTicketsTab({ projectId }: { projectId: string }) {
     },
     {
       key: 'assignee',
-      header: 'Assignee',
+      header: t('Assignee'),
       tight: true,
-      render: (ticket) => ticket.assignee?.full_name ?? <span className="cell-stack__secondary">Unassigned</span>,
+      render: (ticket) => ticket.assignee?.full_name ?? <span className="cell-stack__secondary">{t('Unassigned')}</span>,
     },
     {
       key: 'updated_at',
-      header: 'Updated',
+      header: t('Updated'),
       tight: true,
       render: (ticket) => <span className="cell-stack__secondary">{formatRelative(ticket.updated_at)}</span>,
     },
@@ -291,11 +295,11 @@ function ProjectTicketsTab({ projectId }: { projectId: string }) {
       ) : (tickets.data?.results.length ?? 0) === 0 ? (
         <EmptyState
           inline
-          title="No tickets in this project"
-          message="Adjust the filters above, or file the first ticket."
+          title={t('No tickets in this project')}
+          message={t('Adjust the filters above, or file the first ticket.')}
           action={
             <Link to={`/tickets/new?project=${projectId}`} className="btn btn--primary btn--sm">
-              New ticket
+              {t('New ticket')}
             </Link>
           }
         />
@@ -306,7 +310,7 @@ function ProjectTicketsTab({ projectId }: { projectId: string }) {
             rows={tickets.data?.results ?? []}
             rowKey={(ticket) => ticket.id}
             refreshing={tickets.isFetching}
-            caption="Tickets in this project"
+            caption={t('Tickets in this project')}
           />
           <Pagination
             page={tickets.data?.page ?? 1}
@@ -340,6 +344,7 @@ function MembersTab({
   ownerId: string | undefined;
   canManage: boolean;
 }) {
+  const { t } = useTranslation()
   const [includeInactive, setIncludeInactive] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [memberToRemove, setMemberToRemove] = useState<ProjectMembership | null>(null);
@@ -351,14 +356,14 @@ function MembersTab({
   const columns: Array<Column<ProjectMembership>> = [
     {
       key: 'user',
-      header: 'Person',
+      header: t('Person'),
       render: (member) => (
         <CellStack primary={member.user_name} secondary={member.user_email} />
       ),
     },
     {
       key: 'role',
-      header: 'Project role',
+      header: t('Project role'),
       tight: true,
       render: (member) =>
         canManage && member.is_active ? (
@@ -367,14 +372,14 @@ function MembersTab({
             style={{ width: 'auto', minWidth: 150 }}
             value={member.role}
             disabled={updateRole.isPending}
-            aria-label={`Role for ${member.user_name}`}
+            aria-label={t('Role for {{value}}', { value: member.user_name })}
             onChange={(event) =>
               updateRole.mutate({ membershipId: member.id, role: event.target.value as ProjectRole })
             }
           >
             {PROJECT_ROLE_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </select>
@@ -384,14 +389,14 @@ function MembersTab({
     },
     {
       key: 'active',
-      header: 'Status',
+      header: t('Status'),
       tight: true,
       render: (member) =>
-        member.is_active ? <Badge tone="success">Active</Badge> : <Badge tone="outline">Inactive</Badge>,
+        member.is_active ? <Badge tone="success">{t('Active')}</Badge> : <Badge tone="outline">{t('Inactive')}</Badge>,
     },
     {
       key: 'joined',
-      header: 'Joined',
+      header: t('Joined'),
       tight: true,
       render: (member) => <span className="cell-stack__secondary">{formatDate(member.joined_at)}</span>,
     },
@@ -404,12 +409,12 @@ function MembersTab({
         canManage && member.is_active ? (
           <div className="row" style={{ justifyContent: 'flex-end', gap: 'var(--space-1)' }}>
             {member.user.id === ownerId ? (
-              <span className="field__hint" title="The project owner must keep the manager role.">
-                owner
+              <span className="field__hint" title={t('The project owner must keep the manager role.')}>
+                {t('owner')}
               </span>
             ) : null}
             <Button size="sm" variant="danger-ghost" onClick={() => setMemberToRemove(member)}>
-              Remove
+              {t('Remove')}
             </Button>
           </div>
         ) : null,
@@ -425,15 +430,15 @@ function MembersTab({
             checked={includeInactive}
             onChange={(event) => setIncludeInactive(event.target.checked)}
           />
-          <span>Show inactive members</span>
+          <span>{t('Show inactive members')}</span>
         </label>
         <div className="toolbar__actions">
           {canManage ? (
             <Button variant="primary" size="sm" onClick={() => setAddOpen(true)}>
-              Add member
+              {t('Add member')}
             </Button>
           ) : (
-            <span className="field__hint">Only project managers can change membership.</span>
+            <span className="field__hint">{t('Only project managers can change membership.')}</span>
           )}
         </div>
       </div>
@@ -443,13 +448,13 @@ function MembersTab({
       ) : members.isError ? (
         <ErrorState error={members.error} onRetry={() => void members.refetch()} inline />
       ) : (members.data?.length ?? 0) === 0 ? (
-        <EmptyState inline title="No members" message="Add the first person to this project." />
+        <EmptyState inline title={t('No members')} message={t('Add the first person to this project.')} />
       ) : (
         <Table
           columns={columns}
           rows={members.data ?? []}
           rowKey={(member) => member.id}
-          caption="Project members"
+          caption={t('Project members')}
         />
       )}
 
@@ -462,9 +467,9 @@ function MembersTab({
 
       <ConfirmDialog
         open={memberToRemove !== null}
-        title="Remove this member?"
-        message={`${memberToRemove?.user_name ?? ''} loses access to this project. Their tickets and history are kept.`}
-        confirmLabel="Remove"
+        title={t('Remove this member?')}
+        message={t('{{value}} loses access to this project. Their tickets and history are kept.', { value: memberToRemove?.user_name ?? '' })}
+        confirmLabel={t('Remove')}
         destructive
         loading={removeMember.isPending}
         onConfirm={() => {
@@ -488,6 +493,7 @@ function AddMemberDialog({
   projectId: string;
   existingIds: string[];
 }) {
+  const { t } = useTranslation()
   const [selectedUser, setSelectedUser] = useState<string | null>(null);
   const [role, setRole] = useState<ProjectRole>('ENGINEER');
   const addMember = useAddMember(projectId);
@@ -505,12 +511,12 @@ function AddMemberDialog({
       open={open}
       onClose={onClose}
       size="lg"
-      title="Add a project member"
-      description="Search the directory, then choose their role inside this project."
+      title={t('Add a project member')}
+      description={t('Search the directory, then choose their role inside this project.')}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={addMember.isPending}>
-            Close
+            {t('Close')}
           </Button>
           <Button
             variant="primary"
@@ -524,25 +530,25 @@ function AddMemberDialog({
               );
             }}
           >
-            Add member
+            {t('Add member')}
           </Button>
         </>
       }
     >
       <div className="stack">
         <Select
-          label="Project role"
-          options={PROJECT_ROLE_OPTIONS.map((option) => ({ value: option.value, label: option.label }))}
+          label={t('Project role')}
+          options={PROJECT_ROLE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) }))}
           value={role}
           onChange={(event) => setRole(event.target.value as ProjectRole)}
-          hint="Reporters can file and comment; engineers can be assigned work; managers administer the project."
+          hint={t('Reporters can file and comment; engineers can be assigned work; managers administer the project.')}
         />
 
         <UserDirectoryPicker onSelect={setSelectedUser} excludeUserIds={existingIds} />
 
         {selectedUser ? (
           <p className="form-alert" role="status">
-            Selected user {selectedUser}. Choosing a role and pressing “Add member” grants access.
+            {t('Selected user')} {selectedUser}{t('. Choosing a role and pressing “Add member” grants access.')}
           </p>
         ) : null}
       </div>
@@ -555,6 +561,7 @@ function AddMemberDialog({
    ========================================================================== */
 
 function ComponentsTab({ projectId, canManage }: { projectId: string; canManage: boolean }) {
+  const { t } = useTranslation()
   const [includeInactive, setIncludeInactive] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [componentToDeactivate, setComponentToDeactivate] = useState<Component | null>(null);
@@ -566,27 +573,27 @@ function ComponentsTab({ projectId, canManage }: { projectId: string; canManage:
   const columns: Array<Column<Component>> = [
     {
       key: 'name',
-      header: 'Component',
+      header: t('Component'),
       render: (component) => (
         <CellStack primary={component.name} secondary={component.description || undefined} />
       ),
     },
     {
       key: 'lead',
-      header: 'Lead',
+      header: t('Lead'),
       tight: true,
       render: (component) => component.lead?.full_name ?? '—',
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('Status'),
       tight: true,
       render: (component) =>
-        component.is_active ? <Badge tone="success">Active</Badge> : <Badge tone="outline">Inactive</Badge>,
+        component.is_active ? <Badge tone="success">{t('Active')}</Badge> : <Badge tone="outline">{t('Inactive')}</Badge>,
     },
     {
       key: 'created',
-      header: 'Created',
+      header: t('Created'),
       tight: true,
       render: (component) => <span className="cell-stack__secondary">{formatDate(component.created_at)}</span>,
     },
@@ -599,11 +606,11 @@ function ComponentsTab({ projectId, canManage }: { projectId: string; canManage:
         canManage ? (
           <div className="row" style={{ justifyContent: 'flex-end', gap: 'var(--space-1)' }}>
             <Button size="sm" variant="ghost" onClick={() => setComponentToEdit(component)}>
-              Edit
+              {t('Edit')}
             </Button>
             {component.is_active ? (
               <Button size="sm" variant="danger-ghost" onClick={() => setComponentToDeactivate(component)}>
-                Deactivate
+                {t('Deactivate')}
               </Button>
             ) : null}
           </div>
@@ -620,15 +627,15 @@ function ComponentsTab({ projectId, canManage }: { projectId: string; canManage:
             checked={includeInactive}
             onChange={(event) => setIncludeInactive(event.target.checked)}
           />
-          <span>Show inactive components</span>
+          <span>{t('Show inactive components')}</span>
         </label>
         <div className="toolbar__actions">
           {canManage ? (
             <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
-              New component
+              {t('New component')}
             </Button>
           ) : (
-            <span className="field__hint">Only project managers can manage components.</span>
+            <span className="field__hint">{t('Only project managers can manage components.')}</span>
           )}
         </div>
       </div>
@@ -640,15 +647,15 @@ function ComponentsTab({ projectId, canManage }: { projectId: string; canManage:
       ) : (components.data?.length ?? 0) === 0 ? (
         <EmptyState
           inline
-          title="No components"
-          message="Components group tickets by the part of the system they touch."
+          title={t('No components')}
+          message={t('Components group tickets by the part of the system they touch.')}
         />
       ) : (
         <Table
           columns={columns}
           rows={components.data ?? []}
           rowKey={(component) => component.id}
-          caption="Project components"
+          caption={t('Project components')}
         />
       )}
 
@@ -663,9 +670,9 @@ function ComponentsTab({ projectId, canManage }: { projectId: string; canManage:
 
       <ConfirmDialog
         open={componentToDeactivate !== null}
-        title="Deactivate this component?"
-        message={`${componentToDeactivate?.name ?? ''} stops being selectable on new tickets. Existing tickets keep it.`}
-        confirmLabel="Deactivate"
+        title={t('Deactivate this component?')}
+        message={t('{{value}} stops being selectable on new tickets. Existing tickets keep it.', { value: componentToDeactivate?.name ?? '' })}
+        confirmLabel={t('Deactivate')}
         loading={deactivate.isPending}
         onConfirm={() => {
           if (!componentToDeactivate) return;
@@ -693,6 +700,7 @@ function CreateComponentDialog({
   onClose: () => void;
   projectId: string;
 }) {
+  const { t } = useTranslation()
   const create = useCreateComponent(projectId);
   const members = useProjectMembers(projectId);
   const {
@@ -726,23 +734,23 @@ function CreateComponentDialog({
     <Modal
       open={open}
       onClose={onClose}
-      title="New component"
-      description={`Components group tickets by area. Leading a component is optional (${members.data?.length ?? 0} member(s) available).`}
+      title={t('New component')}
+      description={t('Components group tickets by area. Leading a component is optional ({{value}} member(s) available).', { value: formatNumber(members.data?.length ?? 0) })}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={create.isPending}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button variant="primary" onClick={() => void onSubmit()} loading={create.isPending}>
-            Create component
+            {t('Create component')}
           </Button>
         </>
       }
     >
       <form className="stack" onSubmit={(event) => { event.preventDefault(); void onSubmit(); }} noValidate>
         <FormAlert error={create.isError ? create.error : null} />
-        <Input label="Name" required placeholder="Payments API" error={errors.name?.message} {...register('name')} />
-        <Textarea label="Description" rows={3} error={errors.description?.message} {...register('description')} />
+        <Input label={t('Name')} required placeholder={t('Payments API')} error={errors.name?.message} {...register('name')} />
+        <Textarea label={t('Description')} rows={3} error={errors.description?.message} {...register('description')} />
       </form>
     </Modal>
   );
@@ -763,17 +771,18 @@ function EditComponentDialog({
   onClose: () => void;
   projectId: string;
 }) {
+  const { t } = useTranslation()
   const update = useUpdateComponent(projectId);
   const members = useProjectMembers(projectId);
 
   const leadOptions = useMemo(
     () => [
-      { value: '', label: 'No lead' },
+      { value: '', label: t('No lead') },
       ...(members.data ?? [])
         .filter((member) => member.is_active && (member.role === 'ENGINEER' || member.role === 'MANAGER'))
         .map((member) => ({ value: member.user.id, label: member.user_name })),
     ],
-    [members.data],
+    [members.data, t],
   );
 
   // The dialog is mounted with the component it edits, so `key` on the parent resets this form.
@@ -783,11 +792,11 @@ function EditComponentDialog({
     <Modal
       open={component !== null}
       onClose={onClose}
-      title={component ? `Edit ${component.name}` : 'Edit component'}
+      title={component ? t('Edit {{value}}', { value: component.name }) : t('Edit component')}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={update.isPending}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button
             type="submit"
@@ -795,7 +804,7 @@ function EditComponentDialog({
             variant="primary"
             loading={update.isPending}
           >
-            Save changes
+            {t('Save changes')}
           </Button>
         </>
       }
@@ -821,16 +830,16 @@ function EditComponentDialog({
         }}
       >
         <Input
-          label="Name"
+          label={t('Name')}
           name="name"
           required
           defaultValue={component?.name ?? ''}
           maxLength={100}
         />
-        <Textarea label="Description" name="description" rows={3} defaultValue={component?.description ?? ''} />
-        <Select label="Lead" name="lead" options={leadOptions} defaultValue={initialLead} />
+        <Textarea label={t('Description')} name="description" rows={3} defaultValue={component?.description ?? ''} />
+        <Select label={t('Lead')} name="lead" options={leadOptions} defaultValue={initialLead} />
         <Checkbox
-          label="Active (selectable on new tickets)"
+          label={t('Active (selectable on new tickets)')}
           name="is_active"
           defaultChecked={component?.is_active ?? true}
         />
@@ -857,6 +866,7 @@ function EditProjectButton({
   name: string;
   description: string;
 }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false);
   const update = useUpdateProject(projectId);
   const {
@@ -876,17 +886,17 @@ function EditProjectButton({
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>
-        Edit project
+        {t('Edit project')}
       </Button>
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="Edit project"
-        description="The key is immutable: it prefixes every ticket."
+        title={t('Edit project')}
+        description={t('The key is immutable: it prefixes every ticket.')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setOpen(false)} disabled={update.isPending}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button
               variant="primary"
@@ -897,7 +907,7 @@ function EditProjectButton({
                 )()
               }
             >
-              Save
+              {t('Save')}
             </Button>
           </>
         }
@@ -911,8 +921,8 @@ function EditProjectButton({
           noValidate
         >
           <FormAlert error={update.isError ? update.error : null} />
-          <Input label="Name" required error={errors.name?.message} {...register('name')} />
-          <Textarea label="Description" rows={4} error={errors.description?.message} {...register('description')} />
+          <Input label={t('Name')} required error={errors.name?.message} {...register('name')} />
+          <Textarea label={t('Description')} rows={4} error={errors.description?.message} {...register('description')} />
         </form>
       </Modal>
     </>
@@ -920,23 +930,24 @@ function EditProjectButton({
 }
 
 function ArchiveProjectButton({ projectId, archived }: { projectId: string; archived: boolean }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false);
   const archive = useArchiveProject(projectId);
 
   return (
     <>
       <Button variant={archived ? 'secondary' : 'danger-ghost'} onClick={() => setOpen(true)}>
-        {archived ? 'Restore' : 'Archive'}
+        {archived ? t('Restore') : t('Archive')}
       </Button>
       <ConfirmDialog
         open={open}
-        title={archived ? 'Restore this project?' : 'Archive this project?'}
+        title={archived ? t('Restore this project?') : t('Archive this project?')}
         message={
           archived
-            ? 'The project becomes active again and accepts new tickets.'
-            : 'An archived project keeps all its history but stops accepting new tickets.'
+            ? t('The project becomes active again and accepts new tickets.')
+            : t('An archived project keeps all its history but stops accepting new tickets.')
         }
-        confirmLabel={archived ? 'Restore' : 'Archive'}
+        confirmLabel={archived ? t('Restore') : t('Archive')}
         destructive={!archived}
         loading={archive.isPending}
         onConfirm={() => archive.mutate(archived, { onSuccess: () => setOpen(false) })}

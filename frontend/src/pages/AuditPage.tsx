@@ -7,6 +7,7 @@
  * permission question had been answered locally).
  */
 
+import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CellStack, PageHeader } from '../components/ui/Card';
@@ -62,6 +63,7 @@ const AUDIT_ACTIONS = [
 const OBJECT_TYPES = ['user', 'project', 'membership', 'component', 'ticket', 'comment', 'attachment']
 
 export function AuditPage() {
+  const { t } = useTranslation()
   const { user } = useAuthContext();
   const admin = isAdmin(user);
 
@@ -86,32 +88,32 @@ export function AuditPage() {
   const columns: Array<Column<AuditEvent>> = [
     {
       key: 'action',
-      header: 'Action',
+      header: t('Action'),
       tight: true,
       render: (event) => <Badge tone="outline">{auditActionLabel(event.action)}</Badge>,
     },
     {
       key: 'actor',
-      header: 'Actor',
+      header: t('Actor'),
       render: (event) => (
-        <CellStack primary={event.actor_name ?? 'System'} secondary={event.actor_email ?? undefined} />
+        <CellStack primary={event.actor_name ?? t('System')} secondary={event.actor_email ?? undefined} />
       ),
     },
     {
       key: 'object',
-      header: 'Object',
+      header: t('Object'),
       render: (event) => (
         <CellStack
           primary={
-            event.ticket_key ?? event.project_key ?? `${event.object_type} ${event.object_id.slice(0, 8)}`
+            event.ticket_key ?? event.project_key ?? `${t(event.object_type)} ${event.object_id.slice(0, 8)}`
           }
-          secondary={event.object_type}
+          secondary={t(event.object_type)}
         />
       ),
     },
     {
       key: 'metadata',
-      header: 'Details',
+      header: t('Details'),
       render: (event) => (
         <span className="cell-stack__secondary" title={JSON.stringify(event.metadata)}>
           {metadataSummary(event.metadata)}
@@ -120,7 +122,7 @@ export function AuditPage() {
     },
     {
       key: 'created_at',
-      header: 'When',
+      header: t('When'),
       tight: true,
       render: (event) => (
         <span className="cell-stack__secondary" title={formatDateTime(event.created_at)}>
@@ -133,14 +135,14 @@ export function AuditPage() {
   if (!admin) {
     return (
       <>
-        <PageHeader title="Audit log" subtitle="Administrator access required." />
+        <PageHeader title={t('Audit log')} subtitle={t('Administrator access required.')} />
         <Card>
           <EmptyState
-            title="Administrators only"
-            message="The audit trail is restricted to administrators. Project activity is available to members through the dashboard and reports."
+            title={t('Administrators only')}
+            message={t('The audit trail is restricted to administrators. Project activity is available to members through the dashboard and reports.')}
             action={
               <Link to="/reports" className="btn btn--secondary">
-                Open reports
+                {t('Open reports')}
               </Link>
             }
           />
@@ -154,11 +156,11 @@ export function AuditPage() {
   return (
     <>
       <PageHeader
-        title="Audit log"
-        subtitle="Every recorded event, newest first. Read-only by design: history cannot be written through the API."
+        title={t('Audit log')}
+        subtitle={t('Every recorded event, newest first. Read-only by design: history cannot be written through the API.')}
         actions={
           <Button variant="secondary" onClick={() => void audit.refetch()} loading={audit.isFetching}>
-            Refresh
+            {t('Refresh')}
           </Button>
         }
       />
@@ -167,7 +169,7 @@ export function AuditPage() {
         <div className="toolbar">
           <div className="toolbar__field">
             <label className="field__label" htmlFor="audit-action">
-              Action
+              {t('Action')}
             </label>
             <select
               id="audit-action"
@@ -178,7 +180,7 @@ export function AuditPage() {
                 setPage(1);
               }}
             >
-              <option value="">All actions</option>
+              <option value="">{t('All actions')}</option>
               {AUDIT_ACTIONS.map((value) => (
                 <option key={value} value={value}>
                   {auditActionLabel(value)}
@@ -188,7 +190,7 @@ export function AuditPage() {
           </div>
           <div className="toolbar__field">
             <label className="field__label" htmlFor="audit-object">
-              Object type
+              {t('Object type')}
             </label>
             <select
               id="audit-object"
@@ -199,10 +201,10 @@ export function AuditPage() {
                 setPage(1);
               }}
             >
-              <option value="">All objects</option>
+              <option value="">{t('All objects')}</option>
               {OBJECT_TYPES.map((value) => (
                 <option key={value} value={value}>
-                  {value}
+                  {t(value)}
                 </option>
               ))}
             </select>
@@ -218,19 +220,19 @@ export function AuditPage() {
               }}
               disabled={!action && !objectType}
             >
-              Clear filters
+              {t('Clear filters')}
             </Button>
           </div>
         </div>
 
         {audit.isLoading ? (
-          <LoadingState label="Loading audit events…" />
+          <LoadingState label={t('Loading audit events…')} />
         ) : audit.isError ? (
-          <ErrorState title="Could not load the audit log" error={audit.error} onRetry={() => void audit.refetch()} />
+          <ErrorState title={t('Could not load the audit log')} error={audit.error} onRetry={() => void audit.refetch()} />
         ) : rows.length === 0 ? (
           <EmptyState
-            title="No audit events match"
-            message="Adjust the filters, or wait for activity in the projects you administer."
+            title={t('No audit events match')}
+            message={t('Adjust the filters, or wait for activity in the projects you administer.')}
           />
         ) : (
           <>
@@ -239,7 +241,7 @@ export function AuditPage() {
               rows={rows}
               rowKey={(event) => event.id}
               refreshing={audit.isFetching}
-              caption="Audit events"
+              caption={t('Audit events')}
             />
             <Pagination
               page={audit.data?.page ?? 1}

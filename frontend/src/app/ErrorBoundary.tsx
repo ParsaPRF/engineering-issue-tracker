@@ -6,6 +6,7 @@
  * a dashboard than a generic "something went wrong" page.
  */
 
+import { t } from 'i18next'
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 
 interface ErrorBoundaryProps {
@@ -35,11 +36,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       return (
         <div className="auth-layout">
           <div className="auth-card">
-            <h1 className="auth-card__title">Something broke on this screen</h1>
+            <h1 className="auth-card__title">{t("Something broke on this screen")}</h1>
             <p className="auth-card__subtitle">{this.state.error.message}</p>
             <div style={{ marginTop: 'var(--space-5)' }}>
               <button type="button" className="btn btn--primary" onClick={() => window.location.assign('/')}>
-                Back to the dashboard
+                {t("Back to the dashboard")}
               </button>
             </div>
           </div>

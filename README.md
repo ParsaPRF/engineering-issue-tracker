@@ -14,6 +14,8 @@ Engineering Issue Tracker helps teams track bugs, tasks, features, change reques
 
 ![Manager dashboard showing six open tickets, one blocked ticket, and work grouped by priority, severity, and status](docs/screenshots/dashboard.png)
 
+Use the top bar to switch between English and Persian (right-to-left) and choose a light, dark, or system theme. Your browser remembers both settings. [Preview the Persian dashboard in dark mode](docs/screenshots/dashboard-fa-dark.png)
+
 ## What you can do
 
 - **Triage incoming work.** Set priority for scheduling and severity for technical impact. Group tickets by component and label.

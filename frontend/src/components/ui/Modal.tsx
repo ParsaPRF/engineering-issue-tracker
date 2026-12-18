@@ -10,6 +10,7 @@
  * scroll.
  */
 
+import { useTranslation } from 'react-i18next'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from './Button'
@@ -26,6 +27,7 @@ export interface ModalProps {
 }
 
 export function Modal({ open, onClose, title, description, footer, size = 'md', children }: ModalProps) {
+  const { t } = useTranslation()
   const dialogRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
 
@@ -49,7 +51,7 @@ export function Modal({ open, onClose, title, description, footer, size = 'md', 
 
   return createPortal(
     <div className="modal-scrim">
-      <button type="button" className="modal-scrim__backdrop" aria-label="Close dialog" onClick={onClose} />
+      <button type="button" className="modal-scrim__backdrop" aria-label={t('Close dialog')} onClick={onClose} />
       <div
         ref={dialogRef}
         className={`modal${size === 'lg' ? ' modal--lg' : ''}`}
@@ -63,7 +65,7 @@ export function Modal({ open, onClose, title, description, footer, size = 'md', 
             {title}
             {description ? <p className="modal__description">{description}</p> : null}
           </div>
-          <Button variant="ghost" size="sm" iconOnly aria-label="Close" onClick={onClose}>
+          <Button variant="ghost" size="sm" iconOnly aria-label={t('Close')} onClick={onClose}>
             ✕
           </Button>
         </header>
@@ -91,12 +93,13 @@ export function ConfirmDialog({
   open,
   title,
   message,
-  confirmLabel = 'Confirm',
+  confirmLabel,
   destructive = false,
   loading = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation()
   return (
     <Modal
       open={open}
@@ -105,10 +108,10 @@ export function ConfirmDialog({
       footer={
         <>
           <Button variant="secondary" onClick={onCancel} disabled={loading}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button variant={destructive ? 'danger' : 'primary'} onClick={onConfirm} loading={loading}>
-            {confirmLabel}
+            {confirmLabel ?? t('Confirm')}
           </Button>
         </>
       }

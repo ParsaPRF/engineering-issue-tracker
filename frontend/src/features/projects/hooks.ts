@@ -1,3 +1,5 @@
+import { roleLabel } from '../../lib/format'
+import { messageText } from '../../lib/i18n'
 /**
  * Project hooks.
  *
@@ -6,6 +8,7 @@
  * stale in the table.
  */
 
+import { t } from 'i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, ensureCsrfCookie } from '../../lib/http'
 import { queryKeys } from '../../lib/queryClient'
@@ -75,9 +78,9 @@ export function useCreateProject() {
     },
     onSuccess: (project) => {
       invalidateProjects(queryClient)
-      toast.success('Project created', `${project.key} — ${project.name}`)
+      toast.success(t("Project created"), `${project.key} — ${project.name}`)
     },
-    onError: (error) => toast.error('Could not create the project', detailOf(error)),
+    onError: (error) => toast.error(t("Could not create the project"), detailOf(error)),
   })
 }
 
@@ -91,9 +94,9 @@ export function useUpdateProject(id: string) {
     },
     onSuccess: () => {
       invalidateProjects(queryClient)
-      toast.success('Project updated')
+      toast.success(t("Project updated"))
     },
-    onError: (error) => toast.error('Could not update the project', detailOf(error)),
+    onError: (error) => toast.error(t("Could not update the project"), detailOf(error)),
   })
 }
 
@@ -107,9 +110,9 @@ export function useArchiveProject(id: string) {
     },
     onSuccess: (project) => {
       invalidateProjects(queryClient)
-      toast.success(project.status === 'ARCHIVED' ? 'Project archived' : 'Project restored', project.name)
+      toast.success(project.status === 'ARCHIVED' ? t("Project archived") : t("Project restored"), project.name)
     },
-    onError: (error) => toast.error('Could not change the project status', detailOf(error)),
+    onError: (error) => toast.error(t("Could not change the project status"), detailOf(error)),
   })
 }
 
@@ -124,9 +127,9 @@ export function useAddMember(id: string) {
     onSuccess: (membership) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.projects.members(id) })
       invalidateProjects(queryClient)
-      toast.success('Member added', `${membership.user_name} as ${membership.role.toLowerCase()}.`)
+      toast.success(t("Member added"), t("{{name}} as {{role}}.", { name: membership.user_name, role: roleLabel(membership.role) }))
     },
-    onError: (error) => toast.error('Could not add the member', detailOf(error)),
+    onError: (error) => toast.error(t("Could not add the member"), detailOf(error)),
   })
 }
 
@@ -140,9 +143,9 @@ export function useUpdateMemberRole(id: string) {
     },
     onSuccess: (membership) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.projects.members(id) })
-      toast.success('Role updated', `${membership.user_name} is now ${membership.role.toLowerCase()}.`)
+      toast.success(t("Role updated"), t("{{name}} is now {{role}}.", { name: membership.user_name, role: roleLabel(membership.role) }))
     },
-    onError: (error) => toast.error('Could not change the role', detailOf(error)),
+    onError: (error) => toast.error(t("Could not change the role"), detailOf(error)),
   })
 }
 
@@ -157,9 +160,9 @@ export function useRemoveMember(id: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.projects.members(id) })
       invalidateProjects(queryClient)
-      toast.success('Member removed')
+      toast.success(t("Member removed"))
     },
-    onError: (error) => toast.error('Could not remove the member', detailOf(error)),
+    onError: (error) => toast.error(t("Could not remove the member"), detailOf(error)),
   })
 }
 
@@ -173,9 +176,9 @@ export function useCreateComponent(id: string) {
     },
     onSuccess: (component) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.projects.components(id) })
-      toast.success('Component created', component.name)
+      toast.success(t("Component created"), component.name)
     },
-    onError: (error) => toast.error('Could not create the component', detailOf(error)),
+    onError: (error) => toast.error(t("Could not create the component"), detailOf(error)),
   })
 }
 
@@ -189,9 +192,9 @@ export function useUpdateComponent(id: string) {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.projects.components(id) })
-      toast.success('Component updated')
+      toast.success(t("Component updated"))
     },
-    onError: (error) => toast.error('Could not update the component', detailOf(error)),
+    onError: (error) => toast.error(t("Could not update the component"), detailOf(error)),
   })
 }
 
@@ -205,12 +208,12 @@ export function useDeactivateComponent(id: string) {
     },
     onSuccess: (component) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.projects.components(id) })
-      toast.success('Component deactivated', component.name)
+      toast.success(t("Component deactivated"), component.name)
     },
-    onError: (error) => toast.error('Could not deactivate the component', detailOf(error)),
+    onError: (error) => toast.error(t("Could not deactivate the component"), detailOf(error)),
   })
 }
 
 function detailOf(error: unknown): string {
-  return error instanceof ApiError ? error.detail : 'Please try again.'
+  return error instanceof ApiError ? messageText(error.detail) : t("Please try again.")
 }

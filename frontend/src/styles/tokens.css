@@ -210,3 +210,63 @@
   --severity-blocker-bg: #3b1220;
   --severity-blocker-fg: #ffe3e8;
 }
+
+/* Change the shared ramps so forms, badges, charts and portals follow the theme. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --grey-0: #192334;
+  --grey-25: #1d293b;
+  --grey-50: #101725;
+  --grey-100: #253247;
+  --grey-200: #34435b;
+  --grey-300: #50617d;
+  --grey-400: #899bb5;
+  --grey-500: #a4b4ce;
+  --grey-600: #becee5;
+  --grey-700: #d3dded;
+  --grey-800: #e6edf7;
+  --grey-900: #f3f6fc;
+  --blue-50: #1e3457;
+  --blue-100: #213f6b;
+  --blue-200: #385e96;
+  --blue-500: #87b6ff;
+  --blue-600: #a2c6ff;
+  --blue-700: #b6d1ff;
+  --green-50: #14392e;
+  --green-200: #28614b;
+  --green-600: #71dfa9;
+  --green-700: #91eabb;
+  --amber-50: #44331e;
+  --amber-200: #715029;
+  --amber-600: #ffcb71;
+  --amber-700: #ffda92;
+  --red-50: #48232f;
+  --red-100: #542533;
+  --red-200: #884055;
+  --red-600: #ff96a1;
+  --red-700: #ffadb6;
+  --purple-50: #352957;
+  --purple-600: #cfb8ff;
+  --teal-50: #123942;
+  --teal-600: #80e2e8;
+  --orange-50: #442e23;
+  --orange-600: #ffb585;
+  --color-sidebar: #0c1321;
+  --color-sidebar-hover: #1a2841;
+  --color-sidebar-active: #27395a;
+  --color-surface-hover: #22314a;
+  --color-text-inverse: #101725;
+  --button-blue: #285dce;
+  --button-blue-hover: #214eaf;
+  --button-red: #be354d;
+  --button-red-hover: #a6273e;
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 40%);
+}
+
+:root[dir='rtl'] {
+  --font-sans: 'Vazirmatn Variable', Tahoma, sans-serif;
+  --font-mono: 'Vazirmatn Variable', monospace;
+  --leading-tight: 1.5;
+  --leading-normal: 1.65;
+  --drawer-offset: 100%;
+}

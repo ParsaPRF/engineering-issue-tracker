@@ -3,7 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Apply preferences before the first paint, even before React loads. -->
+    <script>
+      (() => {
+        const root = document.documentElement
+        let theme = 'system'
+        try {
+          if (localStorage.getItem('tracker.language') === 'fa') {
+            root.lang = 'fa'
+            root.dir = 'rtl'
+          }
+          const saved = localStorage.getItem('tracker.appearance')
+          if (saved === 'light' || saved === 'dark') theme = saved
+        } catch { /* Storage is optional. */ }
+        root.dataset.appearance = theme
+        const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+        root.dataset.theme = dark ? 'dark' : 'light'
+        root.style.colorScheme = root.dataset.theme
+      })()
+    </script>
     <meta name="description" content="Engineering issue tracker — projects, tickets and workflow." />
     <title>Eng Tracker</title>
   </head>

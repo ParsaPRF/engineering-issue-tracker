@@ -13,6 +13,7 @@
  * therefore call the dedicated `POST /tickets/<id>/assign/` through their feature hook.
  */
 
+import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import { Button } from './Button'
 import { Input, Select } from './Field'
@@ -31,12 +32,13 @@ import type { ProjectMembership } from '../../types/api'
 export function UserDirectoryPicker({
   onSelect,
   excludeUserIds = [],
-  placeholder = 'Search by name or email…',
+  placeholder,
 }: {
   onSelect: (userId: string) => void
   excludeUserIds?: string[]
   placeholder?: string
 }) {
+  const { t } = useTranslation()
   const [term, setTerm] = useState('')
   // Only query once the user has typed: an empty term would return the first 20 users of the
   // installation, which is both useless and an enumeration surface.
@@ -60,27 +62,27 @@ export function UserDirectoryPicker({
         <Input
           value={term}
           onChange={(event) => setTerm(event.target.value)}
-          placeholder={placeholder}
-          aria-label="Search the user directory"
+          placeholder={placeholder ?? t('Search by name or email…')}
+          aria-label={t('Search the user directory')}
         />
         <Button type="submit" variant="secondary">
-          Search
+          {t('Search')}
         </Button>
       </form>
 
       {activeTerm === '' ? (
-        <p className="field__hint">Enter a name or email to search the directory.</p>
+        <p className="field__hint">{t('Enter a name or email to search the directory.')}</p>
       ) : query.isLoading ? (
         <div className="row">
           <Spinner size={14} />
-          <span className="field__hint">Searching…</span>
+          <span className="field__hint">{t('Searching…')}</span>
         </div>
       ) : query.isError ? (
         <p className="field__error" role="alert">
           {errorMessage(query.error)}
         </p>
       ) : candidates.length === 0 ? (
-        <p className="field__hint">No matching people.</p>
+        <p className="field__hint">{t('No matching people.')}</p>
       ) : (
         <ul className="stack stack--tight">
           {candidates.map((user) => (
@@ -89,11 +91,11 @@ export function UserDirectoryPicker({
                 <span className="cell-stack__primary">{displayName(user)}</span>
                 <span className="cell-stack__secondary">
                   {user.email} · {roleLabel(user.system_role)}
-                  {user.is_active ? '' : ' · inactive'}
+                  {user.is_active ? '' : t(' · inactive')}
                 </span>
               </span>
               <Button size="sm" variant="primary" onClick={() => onSelect(user.id)}>
-                Add
+                {t('Add')}
               </Button>
             </li>
           ))}
@@ -127,23 +129,24 @@ export function AssigneePicker({
   loading?: boolean
   currentUserId?: string
 }) {
+  const { t } = useTranslation()
   const options = useMemo(() => {
     const eligible = members.filter(
       (member) => member.is_active && (member.role === 'ENGINEER' || member.role === 'MANAGER'),
     )
     return [
-      { value: '', label: 'Unassigned' },
+      { value: '', label: t('Unassigned') },
       ...eligible.map((member) => ({
         value: member.user.id,
-        label: `${displayName(member.user)}${member.user.id === currentUserId ? ' (me)' : ''} · ${roleLabel(member.role)}`,
+        label: `${displayName(member.user)}${member.user.id === currentUserId ? t(' (me)') : ''} · ${roleLabel(member.role)}`,
       })),
     ]
-  }, [members, currentUserId])
+  }, [members, currentUserId, t])
 
   return (
     <div className="stack stack--tight">
       <Select
-        label="Assignee"
+        label={t('Assignee')}
         options={options}
         value={value}
         disabled={disabled || loading}

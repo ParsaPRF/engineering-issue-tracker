@@ -10,7 +10,10 @@
  * `enabled: isAuthenticated` keeps an anonymous visitor from firing a stream of 403s.
  */
 
+import { useTranslation } from 'react-i18next'
+import { formatNumber } from '../lib/i18n'
 import { useEffect, useState } from 'react'
+import { DisplaySettings } from '../components/DisplaySettings'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuthContext, isAdmin } from '../features/auth/hooks/useAuthContext'
 import { useLogout, useUnreadNotificationCount } from '../features/auth/hooks'
@@ -55,6 +58,7 @@ const NAV_GROUPS: NavGroup[] = [
 ]
 
 export function AppShell() {
+  const { t } = useTranslation()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const location = useLocation()
   const { user, isAuthenticated } = useAuthContext()
@@ -73,7 +77,7 @@ export function AppShell() {
   const groups: NavGroup[] = isAdmin(user)
     ? [
         ...NAV_GROUPS,
-        { label: 'Security', items: [{ to: '/audit', label: 'Audit log', icon: '⌘' }] },
+        { label: "Security", items: [{ to: '/audit', label: "Audit log", icon: '⌘' }] },
       ]
     : NAV_GROUPS
 
@@ -83,7 +87,7 @@ export function AppShell() {
         <button
           type="button"
           className="sidebar__scrim"
-          aria-label="Close navigation"
+          aria-label={t('Close navigation')}
           onClick={() => setDrawerOpen(false)}
         />
       ) : null}
@@ -96,10 +100,10 @@ export function AppShell() {
           <span>Eng Tracker</span>
         </div>
 
-        <nav className="sidebar__nav" aria-label="Main">
+        <nav className="sidebar__nav" aria-label={t('Main')}>
           {groups.map((group, index) => (
             <div key={group.label ?? `group-${index}`}>
-              {group.label ? <p className="sidebar__group-label">{group.label}</p> : null}
+              {group.label ? <p className="sidebar__group-label">{t(group.label)}</p> : null}
               {group.items.map((item) => (
                 <NavLink
                   key={item.to}
@@ -110,11 +114,11 @@ export function AppShell() {
                   <span className="sidebar__link-icon" aria-hidden="true">
                     {item.icon}
                   </span>
-                  <span>{item.label}</span>
+                  <span>{t(item.label)}</span>
                   {item.badge === 'unread' && unreadCount > 0 ? (
                     <span className="sidebar__link-badge">
-                      {unreadCount > 99 ? '99+' : unreadCount}
-                      <span className="sr-only"> unread notifications</span>
+                      {unreadCount > 99 ? `${formatNumber(99)}+` : formatNumber(unreadCount)}
+                      <span className="sr-only"> {t('unread notifications')}</span>
                     </span>
                   ) : null}
                 </NavLink>
@@ -127,7 +131,7 @@ export function AppShell() {
           <div className="sidebar__user">
             <Avatar name={user?.full_name} size="sm" />
             <div style={{ minWidth: 0, flex: 1 }}>
-              <p className="sidebar__user-name">{user?.full_name ?? 'Signed out'}</p>
+              <p className="sidebar__user-name">{user?.full_name ?? t('Signed out')}</p>
               <p className="sidebar__user-role">{user ? roleLabel(user.system_role) : ''}</p>
             </div>
           </div>
@@ -138,7 +142,7 @@ export function AppShell() {
             loading={logout.isPending}
             onClick={() => logout.mutate()}
           >
-            Sign out
+            {t('Sign out')}
           </Button>
         </div>
       </aside>
@@ -149,7 +153,7 @@ export function AppShell() {
             variant="ghost"
             iconOnly
             className="topbar__menu"
-            aria-label="Open navigation"
+            aria-label={t('Open navigation')}
             aria-controls="app-sidebar"
             aria-expanded={drawerOpen}
             onClick={() => setDrawerOpen(true)}
@@ -157,14 +161,15 @@ export function AppShell() {
             ☰
           </Button>
           <span className="topbar__title">
-            {titleForPath(location.pathname)}
+            {t(titleForPath(location.pathname))}
           </span>
           <span className="topbar__spacer" />
           <div className="topbar__actions">
+            <DisplaySettings />
             <NotificationBell count={unreadCount} />
             <NavLink to="/profile" className="row row--nowrap" style={{ color: 'inherit', gap: 'var(--space-2)' }}>
               <Avatar name={user?.full_name} size="sm" />
-              <span className="sr-only">Your profile</span>
+              <span className="sr-only">{t('Your profile')}</span>
             </NavLink>
           </div>
         </header>
@@ -178,11 +183,12 @@ export function AppShell() {
 }
 
 function NotificationBell({ count }: { count: number }) {
+  const { t } = useTranslation()
   return (
-    <NavLink to="/notifications" className="icon-button" aria-label={`Notifications${count > 0 ? `, ${count} unread` : ''}`}>
+    <NavLink to="/notifications" className="icon-button" aria-label={count > 0 ? t('Notifications, {{value}} unread', { value: formatNumber(count) }) : t('Notifications')}>
       <span aria-hidden="true">🔔</span>
       {count > 0 ? (
-        <span className="icon-button__badge">{count > 99 ? '99+' : count}</span>
+        <span className="icon-button__badge">{count > 99 ? `${formatNumber(99)}+` : formatNumber(count)}</span>
       ) : null}
     </NavLink>
   )

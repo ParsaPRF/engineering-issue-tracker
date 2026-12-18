@@ -11,6 +11,8 @@
  *   Duplicating the full validator list here would drift and start rejecting valid passwords.
  */
 
+import { DisplaySettings } from '../../components/DisplaySettings'
+import { useTranslation } from 'react-i18next'
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
@@ -37,6 +39,7 @@ const registerSchema = z
 type RegisterValues = z.infer<typeof registerSchema>
 
 export function RegisterPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const register = useRegister()
   const toast = useToast()
@@ -54,7 +57,7 @@ export function RegisterPage() {
   useEffect(() => {
     if (!register.isSuccess) return
     // Registration deliberately does not create a session, so send the user to sign in.
-    toast.success('Account created', 'Sign in with your new credentials.')
+    toast.success(t('Account created'), t('Sign in with your new credentials.'))
     navigate('/login', { replace: true })
   }, [register.isSuccess, navigate, toast])
 
@@ -65,13 +68,14 @@ export function RegisterPage() {
   return (
     <div className="auth-layout">
       <div className="auth-card">
+        <DisplaySettings />
         <div className="auth-card__brand">
           <span className="sidebar__mark" aria-hidden="true">
             ET
           </span>
           <div>
-            <p className="auth-card__title">Create your account</p>
-            <p className="auth-card__subtitle">New accounts start as reporters.</p>
+            <p className="auth-card__title">{t('Create your account')}</p>
+            <p className="auth-card__subtitle">{t('New accounts start as reporters.')}</p>
           </div>
         </div>
 
@@ -83,7 +87,7 @@ export function RegisterPage() {
           <FormAlert error={register.isError ? register.error : null} />
 
           <Input
-            label="Full name"
+            label={t('Full name')}
             autoComplete="name"
             autoFocus
             placeholder="Ada Lovelace"
@@ -91,7 +95,7 @@ export function RegisterPage() {
             {...field('full_name')}
           />
           <Input
-            label="Email"
+            label={t('Email')}
             type="email"
             autoComplete="username"
             placeholder="you@example.com"
@@ -99,15 +103,15 @@ export function RegisterPage() {
             {...field('email')}
           />
           <Input
-            label="Password"
+            label={t('Password')}
             type="password"
             autoComplete="new-password"
-            hint="At least 8 characters."
+            hint={t('At least 8 characters.')}
             error={errors.password?.message}
             {...field('password')}
           />
           <Input
-            label="Confirm password"
+            label={t('Confirm password')}
             type="password"
             autoComplete="new-password"
             error={errors.password_confirm?.message}
@@ -115,12 +119,12 @@ export function RegisterPage() {
           />
 
           <Button type="submit" variant="primary" size="lg" fullWidth loading={register.isPending}>
-            Create account
+            {t('Create account')}
           </Button>
         </form>
 
         <p className="auth-card__footer">
-          Already have an account? <Link to="/login">Sign in</Link>
+          {t('Already have an account?')} <Link to="/login">{t('Sign in')}</Link>
         </p>
       </div>
     </div>

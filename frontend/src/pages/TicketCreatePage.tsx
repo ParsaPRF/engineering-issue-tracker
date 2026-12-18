@@ -13,6 +13,7 @@
  * accept the field. It appears in the UI only as a read-only note, so nobody hunts for the control.
  */
 
+import { useTranslation } from 'react-i18next'
 import { useEffect, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -41,6 +42,7 @@ const ticketSchema = z.object({
 type TicketFormValues = z.infer<typeof ticketSchema>;
 
 export function TicketCreatePage() {
+  const { t } = useTranslation()
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialProject = searchParams.get('project') ?? '';
@@ -106,22 +108,22 @@ export function TicketCreatePage() {
 
   const componentOptions = useMemo(
     () => [
-      { value: '', label: 'No component' },
+      { value: '', label: t('No component') },
       ...(components.data ?? [])
         .filter((component) => component.is_active)
         .map((component) => ({ value: component.id, label: component.name })),
     ],
-    [components.data],
+    [components.data, t],
   );
 
   const assigneeOptions = useMemo(
     () => [
-      { value: '', label: 'Unassigned' },
+      { value: '', label: t('Unassigned') },
       ...(members.data ?? [])
         .filter((member) => member.is_active && (member.role === 'ENGINEER' || member.role === 'MANAGER'))
         .map((member) => ({ value: member.user.id, label: member.user_name })),
     ],
-    [members.data],
+    [members.data, t],
   );
 
   const activeProjects = projects.data?.results ?? [];
@@ -129,23 +131,22 @@ export function TicketCreatePage() {
   return (
     <>
       <PageHeader
-        title="New ticket"
-        subtitle="New tickets start in the New state; move them on with the transition buttons."
-        breadcrumbs={[{ label: 'Tickets', to: '/tickets' }, { label: 'New' }]}
+        title={t('New ticket')}
+        subtitle={t('New tickets start in the New state; move them on with the transition buttons.')}
+        breadcrumbs={[{ label: t('Tickets'), to: '/tickets' }, { label: t('New') }]}
       />
 
       <div className="grid grid--sidebar">
         <Card>
           {projects.isLoading || choices.isLoading ? (
-            <LoadingState label="Loading form options…" />
+            <LoadingState label={t('Loading form options…')} />
           ) : activeProjects.length === 0 ? (
             <div className="stack">
               <p className="description">
-                You are not an active member of any non-archived project, so there is nowhere to file a
-                ticket yet.
+                {t('You are not an active member of any non-archived project, so there is nowhere to file a ticket yet.')}
               </p>
               <Link to="/projects" className="btn btn--secondary" style={{ alignSelf: 'flex-start' }}>
-                Browse projects
+                {t('Browse projects')}
               </Link>
             </div>
           ) : (
@@ -169,85 +170,85 @@ export function TicketCreatePage() {
               <FormAlert error={create.isError ? create.error : null} />
 
               <Select
-                label="Project"
+                label={t('Project')}
                 required
-                placeholder="Choose a project"
+                placeholder={t('Choose a project')}
                 options={projectOptions}
                 error={errors.project?.message}
                 {...register('project')}
               />
 
               <Input
-                label="Title"
+                label={t('Title')}
                 required
-                placeholder="A short summary of the problem"
+                placeholder={t('A short summary of the problem')}
                 error={errors.title?.message}
                 {...register('title')}
               />
 
               <Textarea
-                label="Description"
+                label={t('Description')}
                 required
                 rows={8}
-                placeholder="What happened, what you expected, and any steps to reproduce."
+                placeholder={t('What happened, what you expected, and any steps to reproduce.')}
                 error={errors.description?.message}
                 {...register('description')}
               />
 
               <div className="form-grid form-grid--2">
                 <Select
-                  label="Type"
+                  label={t('Type')}
                   required
                   options={(choices.data?.types ?? []).map((choice) => ({
                     value: choice.value,
-                    label: choice.label,
+                    label: t(choice.label),
                   }))}
                   error={errors.type?.message}
                   {...register('type')}
                 />
                 <Select
-                  label="Priority"
+                  label={t('Priority')}
                   required
                   options={(choices.data?.priorities ?? []).map((choice) => ({
                     value: choice.value,
-                    label: choice.label,
+                    label: t(choice.label),
                   }))}
                   error={errors.priority?.message}
                   {...register('priority')}
                 />
                 <Select
-                  label="Severity"
+                  label={t('Severity')}
                   required
                   options={(choices.data?.severities ?? []).map((choice) => ({
                     value: choice.value,
-                    label: choice.label,
+                    label: t(choice.label),
                   }))}
                   error={errors.severity?.message}
                   {...register('severity')}
                 />
                 <Input
-                  label="Due date"
+                  label={t('Due date')}
                   type="date"
-                  hint="Optional. The ticket shows as overdue once this date passes."
+                  hint={t('Optional. The ticket shows as overdue once this date passes.')}
                   error={errors.due_date?.message}
                   {...register('due_date')}
                 />
                 <Select
-                  label="Component"
+                  label={t('Component')}
                   options={componentOptions}
                   disabled={!selectedProject || components.isLoading}
-                  hint={!selectedProject ? 'Choose a project first.' : undefined}
+                  hint={!selectedProject ? t('Choose a project first.') : undefined}
                   error={errors.component?.message}
                   {...register('component')}
                 />
                 <Select
-                  label="Assignee"
+                  label={t('Assignee')}
                   options={assigneeOptions}
                   disabled={!selectedProject || members.isLoading}
                   hint={
                     !selectedProject
-                      ? 'Choose a project first.'
-                      : 'Only engineers and managers can be assigned work.'
+                      ? t('Choose a project first.')
+                      : t('Only engineers and managers can be assigned work.')
                   }
                   error={errors.assignee?.message}
                   {...register('assignee')}
@@ -256,10 +257,10 @@ export function TicketCreatePage() {
 
               <div className="form-actions">
                 <Button variant="secondary" onClick={() => navigate(-1)} disabled={create.isPending}>
-                  Cancel
+                  {t('Cancel')}
                 </Button>
                 <Button type="submit" variant="primary" loading={create.isPending}>
-                  Create ticket
+                  {t('Create ticket')}
                 </Button>
               </div>
             </form>
@@ -267,21 +268,19 @@ export function TicketCreatePage() {
         </Card>
 
         <aside className="detail-aside">
-          <Card title="How triage works here">
+          <Card title={t('How triage works here')}>
             <ul className="stack stack--tight">
               <li className="field__hint">
-                <strong>Priority</strong> is how soon the work should be addressed (Lowest → Critical).
+                <strong>{t('Priority')}</strong> {t('is how soon the work should be addressed (Lowest → Critical).')}
               </li>
               <li className="field__hint">
-                <strong>Severity</strong> is how serious the technical impact is (Trivial → Blocker).
-                They are independent axes.
+                <strong>{t('Severity')}</strong> {t('is how serious the technical impact is (Trivial → Blocker). They are independent axes.')}
               </li>
               <li className="field__hint">
-                A new ticket starts as <strong>{statusLabel('NEW')}</strong>. Status changes go through
-                the workflow's transition buttons, which the backend computes for your role.
+                {t('A new ticket starts as')} <strong>{statusLabel('NEW')}</strong>{t(". Status changes go through the workflow's transition buttons, which the backend computes for your role.")}
               </li>
               <li className="field__hint">
-                Reporters can file and comment; assignment is limited to engineers and managers.
+                {t('Reporters can file and comment; assignment is limited to engineers and managers.')}
               </li>
             </ul>
           </Card>

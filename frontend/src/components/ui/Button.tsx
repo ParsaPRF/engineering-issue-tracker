@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 /**
  * Button and the small action affordances built on it.
  *
@@ -66,18 +67,19 @@ export function Button({
 export function Spinner({
   size = 16,
   onAccent = false,
-  label = 'Loading',
+  label,
 }: {
   size?: number
   onAccent?: boolean
   label?: string
 }) {
+  const { t } = useTranslation()
   return (
     <span
       className={`spinner${onAccent ? ' spinner--on-accent' : ''}`}
       style={{ width: size, height: size }}
       role="status"
-      aria-label={label}
+      aria-label={label ?? t('Loading')}
     />
   )
 }

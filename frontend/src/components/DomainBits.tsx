@@ -7,6 +7,8 @@
  * project detail both show a ticket table.
  */
 
+import { formatNumber } from '../lib/i18n'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { PriorityBadge, SeverityBadge, StatusBadge, TypeBadge } from './ui/Badge'
 import { Avatar, CellStack } from './ui/Card'
@@ -43,9 +45,10 @@ export function BreakdownBars({
   total?: number
   toneByValue?: Record<string, string>
 }) {
+  const { t } = useTranslation()
   const entries = Object.entries(data)
   if (entries.length === 0) {
-    return <p className="field__hint">No data yet.</p>
+    return <p className="field__hint">{t('No data yet.')}</p>
   }
 
   const ordered = order
@@ -72,7 +75,7 @@ export function BreakdownBars({
               role="presentation"
             />
           </span>
-          <span className="breakdown__value">{value}</span>
+          <span className="breakdown__value">{formatNumber(value)}</span>
         </div>
       ))}
     </div>
@@ -148,8 +151,9 @@ export function TicketLinkCell({ ticket }: { ticket: TicketListItem }) {
 
 /** Assignee cell with an avatar, or an explicit "Unassigned". */
 export function AssigneeCell({ ticket }: { ticket: TicketListItem }) {
+  const { t } = useTranslation()
   if (!ticket.assignee) {
-    return <span className="cell-stack__secondary">Unassigned</span>
+    return <span className="cell-stack__secondary">{t('Unassigned')}</span>
   }
   return (
     <span className="row row--nowrap">
@@ -178,6 +182,7 @@ export function DueDateCell({ ticket }: { ticket: TicketListItem }) {
  * the event carries a key — the feed is only useful if it is a jump-off point.
  */
 export function ActivityFeed({ events }: { events: ActivityEvent[] }) {
+  const { t } = useTranslation()
   return (
     <ul className="feed">
       {events.map((event) => (
@@ -185,14 +190,14 @@ export function ActivityFeed({ events }: { events: ActivityEvent[] }) {
           <Avatar name={event.actor} size="sm" />
           <div className="feed__main">
             <p className="feed__text">
-              <strong>{event.actor ?? 'System'}</strong> · {auditActionLabel(event.action)}
+              <strong>{event.actor ?? t('System')}</strong> · {auditActionLabel(event.action)}
               {event.ticket_key ? (
                 <>
                   {' → '}
                   <Link to={`/tickets?search=${encodeURIComponent(event.ticket_key)}`}>{event.ticket_key}</Link>
                 </>
               ) : null}
-              {event.project_key ? <span className="feed__meta"> in {event.project_key}</span> : null}
+              {event.project_key ? <span className="feed__meta"> {t('in')} {event.project_key}</span> : null}
             </p>
             <p className="feed__meta" title={formatDateTime(event.created_at)}>
               {formatRelative(event.created_at)}
@@ -217,8 +222,9 @@ export function StatusDistribution({
   data: Record<string, number>
   order?: string[]
 }) {
+  const { t } = useTranslation()
   const entries = Object.entries(data).filter(([, value]) => value > 0)
-  if (entries.length === 0) return <p className="field__hint">No tickets yet.</p>
+  if (entries.length === 0) return <p className="field__hint">{t('No tickets yet.')}</p>
 
   const ordered = order
     ? [...entries].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
@@ -238,7 +244,7 @@ export function StatusDistribution({
 
   return (
     <div>
-      <div className="stacked-bar" role="img" aria-label="Ticket status distribution">
+      <div className="stacked-bar" role="img" aria-label={t('Ticket status distribution')}>
         {ordered.map(([key, value]) => (
           <span
             key={key}
@@ -259,7 +265,7 @@ export function StatusDistribution({
               style={{ background: fills[STATUS_BAR_TONES[key] ?? 'neutral'] }}
               aria-hidden="true"
             />
-            {statusLabel(key)} · {value}
+            {statusLabel(key)} · {formatNumber(value)}
           </span>
         ))}
       </div>
