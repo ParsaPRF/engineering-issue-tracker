@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Icon } from './ui/Icon'
 import { useTranslation } from 'react-i18next'
 
 const root = document.documentElement
@@ -38,26 +39,11 @@ export function DisplaySettings() {
           void i18n.changeLanguage(language)
         }}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <ellipse cx="12" cy="12" rx="4" ry="9" />
-          <path d="M3 12h18" />
-        </svg>
+        <Icon name="globe" size={17} />
         {persian ? 'EN' : 'فارسی'}
       </button>
       <label title={t('Theme')}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          {appearance === 'system' ? (
-            <path d="M3 4h18v13H3z M12 17v3 M8 20h8" />
-          ) : appearance === 'dark' ? (
-            <path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z" />
-          ) : (
-            <>
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
-            </>
-          )}
-        </svg>
+        <Icon name={appearance === 'dark' || appearance === 'light' ? appearance : 'system'} size={17} />
         <span aria-hidden="true">{appearance === 'system' ? t('System') : appearance === 'dark' ? t('Dark') : t('Light')}</span>
         <select
           aria-label={t('Theme')}

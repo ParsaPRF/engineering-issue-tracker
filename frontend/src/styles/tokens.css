@@ -10,6 +10,16 @@
  * ("Critical") means two different things on two different axes.
  */
 
+/* Use Mikhak for Persian text in either language, keeping Latin ticket keys distinct. */
+@font-face {
+  font-family: 'Mikhak';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/mikhak/files/mikhak-arabic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200D, U+FB50-FDFF, U+FE70-FEFF;
+}
+
 :root {
   color-scheme: light;
 
@@ -74,7 +84,7 @@
   /* ---- Semantic: text ---------------------------------------------------- */
   --color-text: var(--grey-900);
   --color-text-secondary: var(--grey-700);
-  --color-text-muted: var(--grey-500);
+  --color-text-muted: var(--grey-600);
   --color-text-inverse: var(--grey-0);
   --color-text-on-sidebar: #c7cddc;
   --color-text-on-sidebar-strong: #ffffff;
@@ -103,9 +113,9 @@
   --color-warning-border: var(--amber-200);
 
   /* ---- Typography -------------------------------------------------------- */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+  --font-sans: 'Mikhak', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
     Arial, 'Noto Sans', sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono',
+  --font-mono: 'Mikhak', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono',
     monospace;
 
   --text-xs: 0.75rem;
@@ -264,8 +274,10 @@
 }
 
 :root[dir='rtl'] {
-  --font-sans: 'Vazirmatn Variable', Tahoma, sans-serif;
-  --font-mono: 'Vazirmatn Variable', monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-md: 1rem;
   --leading-tight: 1.5;
   --leading-normal: 1.65;
   --drawer-offset: 100%;

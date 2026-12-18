@@ -277,7 +277,7 @@ export function TicketCreatePage() {
                 <strong>{t('Severity')}</strong> {t('is how serious the technical impact is (Trivial → Blocker). They are independent axes.')}
               </li>
               <li className="field__hint">
-                {t('A new ticket starts as')} <strong>{statusLabel('NEW')}</strong>{t(". Status changes go through the workflow's transition buttons, which the backend computes for your role.")}
+                {t('A new ticket starts as')} <strong>{statusLabel('NEW')}</strong>{t(". Your role determines which status changes you can make.")}
               </li>
               <li className="field__hint">
                 {t('Reporters can file and comment; assignment is limited to engineers and managers.')}

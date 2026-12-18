@@ -13,6 +13,7 @@ import { formatNumber } from '../lib/i18n'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PageHeader, Card, StatCard, CellStack } from '../components/ui/Card'
+import { Icon } from '../components/ui/Icon'
 import { Button } from '../components/ui/Button'
 import { MultiSelect } from '../components/ui/MultiSelect'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
@@ -75,13 +76,14 @@ export function DashboardPage() {
     <>
       <PageHeader
         title={user ? t('Welcome back, {{name}}', { name: user.full_name.split(' ')[0] }) : t('Welcome back')}
-        subtitle={t('Ticket health across the projects you belong to.')}
         actions={
           <>
             <Button variant="secondary" onClick={() => void dashboard.refetch()}>
+              <Icon name="refresh" size={16} />
               {t('Refresh')}
             </Button>
             <Link to="/tickets/new" className="btn btn--primary">
+              <Icon name="plus" size={17} />
               {t('New ticket')}
             </Link>
           </>
@@ -117,7 +119,7 @@ export function DashboardPage() {
             <StatCard
               label={t('Total tickets')}
               value={dashboard.data.totals.total_tickets}
-              meta={t('{{value}} project(s) visible', { value: formatNumber(dashboard.data.project_count) })}
+              meta={t('Projects: {{value}}', { value: formatNumber(dashboard.data.project_count) })}
               accent="accent"
             />
             <StatCard
@@ -135,7 +137,7 @@ export function DashboardPage() {
             <StatCard
               label={t('Blocked')}
               value={dashboard.data.totals.blocked_tickets}
-              meta={t('Needs attention')}
+              meta={dashboard.data.totals.blocked_tickets ? t('Needs attention') : t('No blockers')}
               accent="danger"
             />
           </div>
@@ -144,7 +146,7 @@ export function DashboardPage() {
         {/* ---- Breakdowns ------------------------------------------------ */}
         {dashboard.data ? (
           <div className="grid grid--3">
-            <Card title={t('By priority')} subtitle={t('How soon the work is needed')}>
+            <Card title={t('Priority')}>
               <BreakdownBars
                 title={t('Tickets by priority')}
                 data={dashboard.data.by_priority}
@@ -152,7 +154,7 @@ export function DashboardPage() {
                 toneByValue={PRIORITY_BAR_TONES}
               />
             </Card>
-            <Card title={t('By severity')} subtitle={t('How serious the technical impact is')}>
+            <Card title={t('Severity')}>
               <BreakdownBars
                 title={t('Tickets by severity')}
                 data={dashboard.data.by_severity}
@@ -160,7 +162,7 @@ export function DashboardPage() {
                 toneByValue={SEVERITY_BAR_TONES}
               />
             </Card>
-            <Card title={t('By status')} subtitle={t('{{value}} ticket(s) in scope', { value: formatNumber(dashboard.data.totals.total_tickets) })}>
+            <Card title={t('Status')}>
               <StatusDistribution data={dashboard.data.by_status} order={STATUS_BAR_ORDER} />
             </Card>
           </div>
@@ -171,7 +173,6 @@ export function DashboardPage() {
           <div className="stack">
             <Card
               title={t('Tickets by project')}
-              subtitle={t('Where the work currently sits')}
               flush
               actions={
                 <Link to="/projects" className="btn btn--ghost btn--sm">
@@ -204,11 +205,7 @@ export function DashboardPage() {
               )}
             </Card>
 
-            <Card
-              title={t('Recent activity')}
-              subtitle={t('Audit events from projects you belong to')}
-              flush
-            >
+            <Card title={t('Recent activity')} flush>
               {activity.isLoading ? (
                 <LoadingState />
               ) : activity.isError ? (
@@ -226,7 +223,7 @@ export function DashboardPage() {
           </div>
 
           <aside className="detail-aside detail-aside--sticky">
-            <Card title={t('My workload')} subtitle={t('Assigned to you')}>
+            <Card title={t('My workload')}>
               {workload.isLoading ? (
                 <LoadingState />
               ) : workload.isError ? (
@@ -272,7 +269,7 @@ export function DashboardPage() {
                 {STATUS_BAR_ORDER.map((status) => (
                   <li key={status} className="row row--between">
                     <span className="field__hint">{statusLabel(status)}</span>
-                    <span className="cell-stack__secondary">{dashboard.data?.by_status[status] ?? 0}</span>
+                    <span className="cell-stack__secondary">{formatNumber(dashboard.data?.by_status[status] ?? 0)}</span>
                   </li>
                 ))}
               </ul>

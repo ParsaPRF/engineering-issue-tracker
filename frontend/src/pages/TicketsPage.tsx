@@ -112,7 +112,7 @@ export function TicketsPage() {
         title={t('Tickets')}
         subtitle={
           tickets.data
-            ? t('{{value}} ticket(s) match the current filters.', { value: formatNumber(tickets.data.count) })
+            ? t('Matching tickets: {{value}}', { value: formatNumber(tickets.data.count) })
             : t('Filter, sort and open any ticket you have access to.')
         }
         actions={
@@ -129,7 +129,7 @@ export function TicketsPage() {
 
       <Card flush>
         <div className="toolbar">
-          <div className="toolbar__field" style={{ flex: '0 1 220px' }}>
+          <div className="toolbar__field" style={{ flex: '0 1 280px' }}>
             <label className="field__label" htmlFor="ticket-project-filter">
               {t('Project')}
             </label>

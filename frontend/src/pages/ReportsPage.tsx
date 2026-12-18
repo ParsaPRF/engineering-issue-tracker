@@ -272,7 +272,7 @@ export function ReportsPage() {
         {/* ---- Workflow reference ---------------------------------------- */}
         <Card
           title={t('Workflow reference')}
-          subtitle={t("Every legal status change, read from the backend's own state machine")}
+          subtitle={t("See who can change a ticket’s status and when.")}
         >
           {catalogue.isLoading ? (
             <LoadingState />
@@ -281,8 +281,10 @@ export function ReportsPage() {
           ) : (
             <div className="stack">
               <p className="field__hint">
-                {formatNumber(catalogue.data?.declared_move_count ?? 0)} {t('declared move(s) across')}{' '}
-                {formatNumber(catalogue.data?.statuses.length ?? 0)} {t('status(es). The ticket screen renders its buttons from this catalogue, so the UI cannot offer a move the backend would reject.')}
+                {t('Allowed transitions: {{moves}} · Statuses: {{statuses}}', {
+                  moves: formatNumber(catalogue.data?.declared_move_count ?? 0),
+                  statuses: formatNumber(catalogue.data?.statuses.length ?? 0),
+                })}
               </p>
               <Table
                 columns={[

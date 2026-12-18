@@ -157,7 +157,7 @@ export function AuditPage() {
     <>
       <PageHeader
         title={t('Audit log')}
-        subtitle={t('Every recorded event, newest first. Read-only by design: history cannot be written through the API.')}
+        subtitle={t('Events appear newest first and cannot be edited.')}
         actions={
           <Button variant="secondary" onClick={() => void audit.refetch()} loading={audit.isFetching}>
             {t('Refresh')}

@@ -549,7 +549,7 @@ export function TicketDetailPage() {
                 <span className="field__hint">
                   {isAssignee
                     ? t('You own this ticket.')
-                    : t('Changing the assignee uses the dedicated assignment endpoint.')}
+                    : t('Changes are saved as soon as you select an assignee.')}
                 </span>
               </div>
             )}

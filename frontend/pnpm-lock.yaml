@@ -166,9 +166,9 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/vazirmatn':
-        specifier: ^5.3.1
-        version: 5.3.1
+      '@fontsource-variable/mikhak':
+        specifier: ^5.2.1
+        version: 5.2.1
       '@hookform/resolvers':
         specifier: ^3.9.1
         version: 3.10.0(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.1))
@@ -454,8 +454,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource-variable/vazirmatn@5.3.1':
-    resolution: {integrity: sha512-xchDk3DMPwF9kN3YiGnj7sVgc6SwHxtsbdYijPyBX9S6O24lw+SNt4EdUZkBABy9RyMPRBPqp5x0CwdUgIbZqg==}
+  '@fontsource-variable/mikhak@5.2.1':
+    resolution: {integrity: sha512-S1BN+NyNlQMtPte6zcEOHgfrr0H/p5jUhfpY8e2aVp0mulR4WHwhK7bsdTiK0Htb7oHOyiobvIFNIBu77WS/lw==}
 
   '@hookform/resolvers@3.10.0':
     resolution: {integrity: sha512-79Dv+3mDF7i+2ajj7SkypSKHhl1cbln1OGavqrsF7p6mbUv11xpqpacPsGDCTRvCSjEEIez2ef1NveSVL3b0Ag==}
@@ -1104,7 +1104,7 @@ snapshots:
   '@esbuild/win32-x64@0.25.12':
     optional: true
 
-  '@fontsource-variable/vazirmatn@5.3.1': {}
+  '@fontsource-variable/mikhak@5.2.1': {}
 
   '@hookform/resolvers@3.10.0(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.1))':
     dependencies:

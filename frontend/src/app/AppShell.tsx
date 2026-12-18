@@ -19,12 +19,13 @@ import { useAuthContext, isAdmin } from '../features/auth/hooks/useAuthContext'
 import { useLogout, useUnreadNotificationCount } from '../features/auth/hooks'
 import { roleLabel } from '../lib/format'
 import { Avatar } from '../components/ui/Card'
+import { Icon, type IconName } from '../components/ui/Icon'
 import { Button } from '../components/ui/Button'
 
 interface NavItem {
   to: string
   label: string
-  icon: string
+  icon: IconName
   /** Notification badge source. */
   badge?: 'unread'
   end?: boolean
@@ -38,22 +39,22 @@ interface NavGroup {
 const NAV_GROUPS: NavGroup[] = [
   {
     items: [
-      { to: '/', label: 'Dashboard', icon: '▦', end: true },
-      { to: '/my-assignments', label: 'My assignments', icon: '☑' },
-      { to: '/notifications', label: 'Notifications', icon: '🔔', badge: 'unread' },
+      { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
+      { to: '/my-assignments', label: 'My assignments', icon: 'assignments' },
+      { to: '/notifications', label: 'Notifications', icon: 'bell', badge: 'unread' },
     ],
   },
   {
     label: 'Work',
     items: [
-      { to: '/tickets', label: 'Tickets', icon: '◈' },
-      { to: '/projects', label: 'Projects', icon: '▤' },
-      { to: '/reports', label: 'Reports', icon: '◔' },
+      { to: '/tickets', label: 'Tickets', icon: 'ticket' },
+      { to: '/projects', label: 'Projects', icon: 'projects' },
+      { to: '/reports', label: 'Reports', icon: 'reports' },
     ],
   },
   {
     label: 'Organisation',
-    items: [{ to: '/team', label: 'Team', icon: '☰' }],
+    items: [{ to: '/team', label: 'Team', icon: 'team' }],
   },
 ]
 
@@ -77,7 +78,7 @@ export function AppShell() {
   const groups: NavGroup[] = isAdmin(user)
     ? [
         ...NAV_GROUPS,
-        { label: "Security", items: [{ to: '/audit', label: "Audit log", icon: '⌘' }] },
+        { label: "Security", items: [{ to: '/audit', label: "Audit log", icon: 'audit' }] },
       ]
     : NAV_GROUPS
 
@@ -112,7 +113,7 @@ export function AppShell() {
                   className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}
                 >
                   <span className="sidebar__link-icon" aria-hidden="true">
-                    {item.icon}
+                    <Icon name={item.icon} />
                   </span>
                   <span>{t(item.label)}</span>
                   {item.badge === 'unread' && unreadCount > 0 ? (
@@ -158,7 +159,7 @@ export function AppShell() {
             aria-expanded={drawerOpen}
             onClick={() => setDrawerOpen(true)}
           >
-            ☰
+            <Icon name="menu" size={20} />
           </Button>
           <span className="topbar__title">
             {t(titleForPath(location.pathname))}
@@ -186,7 +187,7 @@ function NotificationBell({ count }: { count: number }) {
   const { t } = useTranslation()
   return (
     <NavLink to="/notifications" className="icon-button" aria-label={count > 0 ? t('Notifications, {{value}} unread', { value: formatNumber(count) }) : t('Notifications')}>
-      <span aria-hidden="true">🔔</span>
+      <Icon name="bell" size={20} />
       {count > 0 ? (
         <span className="icon-button__badge">{count > 99 ? `${formatNumber(99)}+` : formatNumber(count)}</span>
       ) : null}
