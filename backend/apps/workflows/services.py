@@ -1,18 +1,7 @@
-"""The only operation that may change ``Ticket.status`` (ADR-005, FR-5.1 … FR-5.7).
+"""Apply ticket transitions under a row lock (ADR-005, FR-5.1 to FR-5.7).
 
-The sequence inside :func:`transition_ticket` is the important part:
-
-1. **Lock the ticket row** (``select_for_update``) so two operators cannot both apply a move computed
-   from the same ``from_status``. Without the lock, the second request would validate against stale
-   state and could skip a status (e.g. two simultaneous ``IN_REVIEW → RESOLVED``) or resurrect a
-   closed ticket.
-2. **Look the move up in the state machine.** Not in the table → ``invalid_transition`` (400).
-3. **Check the actor's project role** via the permission kernel. Wrong role → 403, which the UI can
-   distinguish from "impossible move".
-4. **Check guards**: a required comment, a required assignee.
-5. **Apply** the status and the derived timestamps.
-6. **Append the history row** and **record the audit event**. Both happen in the same transaction as
-   the status change, so history can never disagree with ``Ticket.status``.
+Read the current status after locking the ticket. Commit the new status, history
+and audit event together.
 """
 
 from __future__ import annotations

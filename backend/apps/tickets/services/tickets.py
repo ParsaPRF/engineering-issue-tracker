@@ -1,13 +1,4 @@
-"""Ticket services: create, update, assign.
-
-Position in the architecture: this module owns the *ticket's own* business rules. It deliberately
-does **not** change status (that is ``apps.workflows``) and does not write comments or attachments
-(their own modules). Each function therefore stays short and its permission story stays obvious.
-
-The creation path is the most interesting one: the key is allocated by
-``apps.tickets.services.keys`` under a lock, history is opened by ``apps.workflows``, and an audit
-event is written — all inside one transaction, so a half-created ticket cannot exist.
-"""
+"""Create, update and assign tickets. Status changes belong to apps.workflows."""
 
 from __future__ import annotations
 

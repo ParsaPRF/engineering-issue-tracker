@@ -1,12 +1,6 @@
-"""Attachment services: upload, delete, and the storage lifecycle around them.
+"""Store uploads before committing their rows. Delete files only after commit.
 
-The interesting engineering here is *ordering*:
-
-* on upload, the file is written before the row is committed — a row pointing at a missing object is
-  worse than an orphaned object;
-* on delete, the row is flagged **first** and the stored object is removed only after the transaction
-  commits (``transaction.on_commit``). Deleting bytes inside the transaction would leave a row that
-  survived a rollback pointing at nothing at all.
+This keeps a rollback from leaving an attachment that points to a missing file.
 """
 
 from __future__ import annotations

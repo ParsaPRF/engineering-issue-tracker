@@ -1,12 +1,7 @@
-"""Comment services.
+"""Enforce comment ownership and moderation rules (FR-6.2, FR-6.3).
 
-Edit and delete rules (FR-6.2, FR-6.3) are business rules, not UI hints, so they live here:
-
-* an author may edit **within a window** (``COMMENT_EDIT_WINDOW_MINUTES``) — after that the comment is
-  part of the record and a correction should be a new comment, which is honest about what changed;
-* an author may withdraw their own comment (soft delete);
-* project managers and Admins may *moderate* (soft delete) any comment, but nobody may rewrite
-  somebody else's words — moderating by editing would make the timeline a fiction.
+Only authors can edit, within COMMENT_EDIT_WINDOW_MINUTES. Managers and admins
+can remove other users' comments but cannot edit them.
 """
 
 from __future__ import annotations

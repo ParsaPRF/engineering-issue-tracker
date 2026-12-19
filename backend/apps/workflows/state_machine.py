@@ -1,23 +1,6 @@
-"""The ticket lifecycle state machine — the single source of truth for legal moves (ADR-005).
+"""Ticket transition rules shared by the API, workflow service and tests (ADR-005).
 
-Everything about "which status may follow which, for whom, and under what conditions" is declared in
-one table below. Nothing else in the codebase decides it:
-
-* the API reads the table to tell the frontend which buttons to show,
-* the transition service reads it to validate a request,
-* the tests iterate over it, so a new rule cannot be added without the matrix test noticing.
-
-Why a table instead of ``if`` statements scattered through views and services: a lifecycle is a
-*business process*, and a process is easier to review, diff and test when it is data. Adding a state
-later means adding rows, not hunting for conditions.
-
-Each rule can require:
-
-* ``allowed_project_roles`` — which project roles may perform the move (global Admins bypass it),
-* ``allow_assignee`` — the ticket's current assignee may also perform it,
-* ``requires_comment`` — the actor must explain (rejections, blocks, duplicates, reopens),
-* ``requires_assignee`` — work cannot start or finish with nobody owning it,
-* stamping/clearing of ``resolved_at`` / ``closed_at``, which are derived facts about the lifecycle.
+Each rule specifies the allowed roles, required inputs and timestamp changes.
 """
 
 from __future__ import annotations
@@ -249,11 +232,7 @@ def is_noop(from_status: str, to_status: str) -> bool:
 
 
 def guard_failures(rule: TransitionRule, ticket) -> list[str]:
-    """Preconditions that the ticket itself does not satisfy right now.
-
-    Returned as a list (empty means "satisfied") so the transitions endpoint can explain *why* a move
-    is currently unavailable instead of silently hiding it.
-    """
+    """Return the reasons a transition is unavailable for this ticket."""
     failures: list[str] = []
     if rule.requires_assignee and not getattr(ticket, "assignee_id", None):
         failures.append("assignee_required")
@@ -273,7 +252,7 @@ def validate_comment(rule: TransitionRule, comment: str) -> str:
 
 
 def describe(rule: TransitionRule) -> dict:
-    """Serialisable description used by the "what can I do next?" endpoint."""
+    """Describe a transition for the API."""
     return {
         "from_status": rule.from_status,
         "to_status": rule.to_status,

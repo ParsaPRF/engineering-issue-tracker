@@ -5,9 +5,15 @@ import { useTranslation } from 'react-i18next'
 const root = document.documentElement
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
 
+function themeLabel(appearance: string | undefined) {
+  if (appearance === 'system') return 'System'
+  return appearance === 'dark' ? 'Dark' : 'Light'
+}
+
 function applyTheme() {
   const preference = root.dataset.appearance ?? 'system'
-  root.dataset.theme = preference === 'system' ? (systemTheme.matches ? 'dark' : 'light') : preference
+  const systemAppearance = systemTheme.matches ? 'dark' : 'light'
+  root.dataset.theme = preference === 'system' ? systemAppearance : preference
   root.style.colorScheme = root.dataset.theme
 }
 systemTheme.addEventListener('change', applyTheme)
@@ -25,26 +31,27 @@ export function DisplaySettings() {
   const { t, i18n } = useTranslation()
   const [appearance, setAppearance] = useState(root.dataset.appearance)
   const persian = i18n.language === 'fa'
+  const nextLanguage = persian ? 'en' : 'fa'
+  const themeIcon = appearance === 'dark' || appearance === 'light' ? appearance : 'system'
 
   return (
     <div className="display-settings">
       <button
         type="button"
-        lang={persian ? 'en' : 'fa'}
+        lang={nextLanguage}
         title={persian ? 'English' : 'فارسی'}
         aria-label={persian ? 'Switch to English' : 'تغییر زبان به فارسی'}
         onClick={() => {
-          const language = persian ? 'en' : 'fa'
-          save('tracker.language', language)
-          void i18n.changeLanguage(language)
+          save('tracker.language', nextLanguage)
+          void i18n.changeLanguage(nextLanguage)
         }}
       >
         <Icon name="globe" size={17} />
         {persian ? 'EN' : 'فارسی'}
       </button>
       <label title={t('Theme')}>
-        <Icon name={appearance === 'dark' || appearance === 'light' ? appearance : 'system'} size={17} />
-        <span aria-hidden="true">{appearance === 'system' ? t('System') : appearance === 'dark' ? t('Dark') : t('Light')}</span>
+        <Icon name={themeIcon} size={17} />
+        <span aria-hidden="true">{t(themeLabel(appearance))}</span>
         <select
           aria-label={t('Theme')}
           value={appearance}

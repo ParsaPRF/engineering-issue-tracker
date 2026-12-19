@@ -1,31 +1,7 @@
-"""Ticket key allocation — the concurrency-safe part of ticket creation (ADR-007).
+"""Allocate ticket keys from a per-project counter (ADR-007).
 
-The problem: ``ENG-1042`` must never be handed out twice, even when two requests create a ticket in
-the same project at the same instant.
-
-Why not the two obvious approaches:
-
-* ``MAX(number) + 1`` — two requests read the same maximum before either writes, so both produce the
-  same key. Classic read-modify-write race.
-* A database sequence per project — correct on PostgreSQL, but it requires DDL whenever a project is
-  created, and it does not exist on SQLite, which we deliberately keep working for local development
-  and for the default test run (ADR-008).
-
-The protocol implemented here, in order of defence:
-
-1. **A counter row per project, locked while it is incremented.** On PostgreSQL
-   ``select_for_update()`` serialises concurrent allocators, so they queue instead of colliding.
-2. **A uniqueness check before returning**, so a counter that drifted (for example after a manual
-   data import) cannot hand out a key that already exists.
-3. **The unique index on ``Ticket.key`` as the final authority.** If two allocations still race on a
-   backend without row locking, the second ``INSERT`` fails; :func:`create_with_allocated_key`
-   catches exactly that failure, verifies it really was a key collision, and retries with the next
-   number. Each attempt runs in its own ``transaction.atomic()`` block, which is what turns the
-   failure into a *savepoint* rollback instead of poisoning the surrounding transaction.
-
-Consequence worth knowing: numbers are **gap-tolerant**. An attempt that rolls back still burns a
-number, so key sequences may skip. That is accepted (assumption A-5) because a gap costs nothing,
-while a duplicate identifier would corrupt references.
+PostgreSQL locks the counter row until the transaction ends. The unique index on
+Ticket.key catches collisions even without row locks. Retries can leave gaps.
 """
 
 from __future__ import annotations

@@ -1,13 +1,6 @@
-"""Audit recording: the only write path into ``AuditEvent``.
+"""Record one audit event per business action from the calling service (ADR-011).
 
-Called by every other module's services. Two rules keep the trail trustworthy and small:
-
-1. **One event per business action.** ``record`` is called from the service that performed the
-   action, not from a signal, so an event cannot be emitted twice by two mechanisms or missed
-   because a signal was not connected (ADR-011).
-2. **Metadata is sanitised.** Anything that looks like a credential is dropped, strings are
-   truncated and nesting is bounded. An audit table that accumulates secrets is worse than no
-   audit table (FR-8.4).
+Strip sensitive fields and limit metadata size and depth before storage (FR-8.4).
 """
 
 from __future__ import annotations

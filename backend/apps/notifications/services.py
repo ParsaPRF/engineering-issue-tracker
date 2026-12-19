@@ -1,12 +1,7 @@
-"""Notification services: who gets told, what they are told, and why it cannot duplicate.
+"""Store notifications before queuing delivery (ADR-009).
 
-Design in one paragraph: the request path never talks to a broker for long. It creates a
-``Notification`` row — cheap, transactional, visible in the UI immediately — and then *tries* to
-enqueue a Celery task. If the broker is unavailable the request still succeeds, the row stays
-``is_sent = False``, and a periodic task re-drives it (``tasks.retry_unsent_notifications``).
-Duplication is prevented in the data model by a unique ``dedup_key`` that encodes
-(recipient, event, subject), so at-least-once delivery cannot become at-least-twice notification
-(ADR-009).
+If the broker is unavailable, retry_unsent_notifications picks up unsent rows.
+The unique dedup_key prevents duplicate rows for the same recipient and event subject.
 """
 
 from __future__ import annotations
